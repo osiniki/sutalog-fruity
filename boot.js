@@ -35,35 +35,35 @@ try {
   //      ただの GET なら manifest に許可を足さなくても通る。
   //      結果は <html data-sv-newver="9.0"> で本体に渡す（--sv-logo-url と同じ手）。
   //
-  //   ★★ 公開したら、ここに raw の URL を入れる。空のあいだは何もしない ★★
-  //      例: 'https://raw.githubusercontent.com/〈あなた〉/〈リポジトリ〉/main/manifest.json'
-  const 更新を見る先 = '';
+  //   空にすると、見に行かなくなる
+  const 更新を見る先 = 'https://raw.githubusercontent.com/osiniki/sutalog-fruity/main/manifest.json';
 
   try {
     const 鍵 = 'sutalog-newver';
     const 覚え = JSON.parse(localStorage.getItem(鍵) || 'null');
-    // 前に見つけていれば、まずそれを出す（毎回取りに行かなくても出る）
-    if (覚え?.版) h.dataset.svNewver = 覚え.版;
+    const いま = chrome.runtime.getManifest().version;
+    // 大きいほうが新しい。1.10 が 1.9 より新しくなるように、数で比べる
+    const 新しいか = (あちら, こちら) => {
+      const a = String(あちら).split('.').map(Number);
+      const b = String(こちら).split('.').map(Number);
+      for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+        const x = a[i] || 0;
+        const y = b[i] || 0;
+        if (x !== y) return x > y;
+      }
+      return false;
+    };
+    // 前に見つけていれば、まずそれを出す（毎回取りに行かなくても出る）。
+    // いまの版と比べる。比べないと、更新したあとも1日「新しい版があります」と出続ける
+    if (覚え?.版 && 新しいか(覚え.版, いま)) h.dataset.svNewver = 覚え.版;
 
     const 一日 = 24 * 60 * 60 * 1000;
     if (更新を見る先 && (!覚え || Date.now() - (覚え.見た日 || 0) > 一日)) {
-      // 大きいほうが新しい。1.10 が 1.9 より新しくなるように、数で比べる
-      const 新しいか = (あちら, こちら) => {
-        const a = String(あちら).split('.').map(Number);
-        const b = String(こちら).split('.').map(Number);
-        for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
-          const x = a[i] || 0;
-          const y = b[i] || 0;
-          if (x !== y) return x > y;
-        }
-        return false;
-      };
-      const いま = chrome.runtime.getManifest().version;
       fetch(更新を見る先, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => {
           const 版 = j?.version;
-          const 出す = 版 && 新しいか(版, いま) ? 版 : null;
+          const 出す = /^\d+(\.\d+)*$/.test(版) && 新しいか(版, いま) ? 版 : null;
           localStorage.setItem(鍵, JSON.stringify({ 版: 出す, 見た日: Date.now() }));
           if (出す) h.dataset.svNewver = 出す;
           else delete h.dataset.svNewver;
