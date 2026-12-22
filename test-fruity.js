@@ -31,6 +31,21 @@ const 閉じるを積む = (() => {
   return f();
 })();
 
+// --- el() の3つ目はHTMLになる。変数を渡すなら esc() か、自分で組んだ '<…' の文字だけ ---
+{
+  const 生 = [...src.matchAll(/\bel\('[a-z]+', '[^']*', ([^'"`\s][^\n]*)/g)].map((m) => m[1]).filter((x) => !/^(esc|svg)\(/.test(x));
+  assert.deepStrictEqual(生.filter((x) => !x.startsWith("[['day', '日']")), [], 'esc していない値を el() に渡している');
+}
+
+// --- 学校のアドレスだけを通す ---
+{
+  const 見る = 作る('学校のメールか');
+  const doc = (v) => ({ querySelector: () => (v === null ? null : { value: v }) });
+  for (const v of ['n1@gn.iwasaki.ac.jp', ' A.b@GN.iwasaki.ac.jp ']) assert.strictEqual(見る(doc(v)), true, v);
+  for (const v of ['', 'a@gmail.com', 'a@iwasaki.ac.jp', 'a@gn.iwasaki.ac.jp.example.com', 'a@evil-gn.iwasaki.ac.jp', 'a@gnXiwasaki.ac.jp', '@gn.iwasaki.ac.jp', 'a@b@gn.iwasaki.ac.jp']) assert.strictEqual(見る(doc(v)), false, v);
+  assert.strictEqual(見る(doc(null)), null, '欄が無ければ、分からない');
+}
+
 // --- 保存を読む ---
 assert.strictEqual(保存を読む('なにもない'), null, '無い鍵は null');
 store.set('こわれ', '{ばかな');

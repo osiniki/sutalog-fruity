@@ -2710,8 +2710,8 @@
         // ぜんぶ丸に入れると、細い列で丸が横に伸びて読みにくい
         const 組 = 字.match(/^(\S+)\s*[（(](.+)[)）]$/);
         td.textContent = '';
-        td.append(el('span', 'sv-state', 組 ? 組[1] : 字));
-        if (組) td.append(el('small', 'sv-state-sub', 組[2]));
+        td.append(el('span', 'sv-state', esc(組 ? 組[1] : 字)));
+        if (組) td.append(el('small', 'sv-state-sub', esc(組[2])));
       }
     }
   };
@@ -2853,7 +2853,58 @@
     setTimeout(() => h.classList.remove('sv-booting', 'sv-booted'), 240);
   };
 
+  // ================= 学校の人だけで動く =================
+  // スタログの「設定」に登録されているメール（画面からは直せない隠し欄）で見分ける。
+  // アドレスは保存しない。残すのは「確かめた」という印だけで、ログイン画面が出たら消す
+  // （共用のパソコンで、次に入った人へ引き継がないため）。
+  // ★ これは目安。コードを書きかえれば外せるので、ほんとうに隠したいものの守りには使わない
+  const SCHOOL_KEY = 'sutalog-school-ok';
+  const 学校のメールか = (doc) => {
+    const 欄 = doc.querySelector('input[type="hidden"][name="mail"]');
+    return 欄 ? /^[^@\s]+@gn\.iwasaki\.ac\.jp$/i.test(欄.value.trim()) : null;   // null … 欄が無くて分からない
+  };
+  /** @returns true=学校の人 / false=ちがう / null=確かめられなかった */
+  const 学校の人か = async () => {
+    const 設定ページ = /^\/lms\/profile\/?$/.test(location.pathname);
+    if (!設定ページ && 保存を読む(SCHOOL_KEY)?.ok === true) return true;
+    let 結果 = 設定ページ ? 学校のメールか(document) : null;
+    if (結果 === null) {
+      try {
+        const r = await fetch('/lms/profile/', { credentials: 'same-origin' });
+        if (r.ok) 結果 = 学校のメールか(new DOMParser().parseFromString(await r.text(), 'text/html'));
+      } catch (e) { console.warn('[fruity] アカウントを確かめられなかった', e); }
+    }
+    if (結果) 保存を書く(SCHOOL_KEY, { ok: true }); else 印を消す();
+    return 結果;
+  };
+  const 印を消す = () => { try { localStorage.removeItem(SCHOOL_KEY); } catch (e) { /* 消せなければそのまま */ } };
+
+  /** この画面で動いてよいか。だめなら、素のスタログのままにする */
+  const 動いてよいか = async () => {
+    if (!document.getElementById('header-menu')) {              // ログイン画面か、教材の画面。どちらも通信はしない
+      const ログイン欄 = () => !!document.querySelector('input[type="password"]');
+      if (!ログイン欄() && 保存を読む(SCHOOL_KEY)?.ok === true) return true;
+      // ログイン画面なら、誰かはまだ分からないので見た目だけ当てる。欄は遅れて出ることがあるので少し待つ
+      for (const 期限 = Date.now() + 8000; !ログイン欄(); await new Promise((r) => setTimeout(r, 200))) {
+        幕を外す();
+        if (Date.now() > 期限) return false;
+      }
+      印を消す();
+      return true;
+    }
+    const 結果 = await 学校の人か();
+    if (結果) return true;
+    const 札 = el('div', 'sv-toast', `<b>fruity</b><p>${結果 === false
+      ? 'fruity は @gn.iwasaki.ac.jp のアカウントでだけ動きます。'
+      : 'アカウントを確かめられなかったので、止めています。再読み込みすると、もう一度確かめます。'}</p><small>押すと消えます</small>`);
+    札.setAttribute('role', 'status');
+    札.addEventListener('click', () => 札.remove());
+    document.body.appendChild(札);
+    return false;
+  };
+
   const start = async () => {
+    if (!(await 動いてよいか())) { 幕を外す(); return; }
     書体を読む();
     document.body.appendChild(card);
     カードを動かせるようにする();
@@ -2931,6 +2982,7 @@
 
       const ログインか = () => {
         if (!document.querySelector('input[type="password"]')) return false;
+        印を消す();
         document.documentElement.classList.add('sv-login');
         ロゴを並べる();
         ログイン画面を整える();
@@ -2943,6 +2995,7 @@
         const 見る = () => { if (!ログインか() && Date.now() < 期限) setTimeout(見る, 400); };
         setTimeout(見る, 400);
       }
+      if (今ログイン) { 幕を外す(); return; }   // ログイン前は見た目だけ。時間割などは取りに行かない
       教材の画面を整える();      // 教材（クイズ）の画面なら、答える部品だけ整える
     }
     if (受講中の画面) {
