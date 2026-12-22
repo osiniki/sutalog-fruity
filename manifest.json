@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "fruity",
+  "version": "13.6",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "description": "いまのコマを出して、出席確認とダイジェストが流れたら知らせる",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://portal.iwasaki.ac.jp/lms/*",
+        "https://portal.iwasaki.ac.jp/portal/lmsinc/*"
+      ],
+      "js": [
+        "boot.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://portal.iwasaki.ac.jp/lms/*",
+        "https://portal.iwasaki.ac.jp/portal/lmsinc/*"
+      ],
+      "js": [
+        "game.js",
+        "sutalog.js"
+      ],
+      "css": [
+        "sutalog.css"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false,
+      "world": "MAIN"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "rogo.png"
+      ],
+      "matches": [
+        "https://portal.iwasaki.ac.jp/*"
+      ]
+    }
+  ]
+}

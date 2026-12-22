@@ -1,0 +1,3856 @@
+/* スタログ 見張り — 見た目。fruity のライト配色に合わせる。
+   足すのはサイドバーとカードだけ。スタログ本体の中身の見た目は変えない。 */
+
+/* 色は osiniki.pythonanywhere.com（fruity 本体）のライト配色から取った。
+   向こうの変数名と対応させてあるので、あちらを変えたらここも同じ値にすれば揃う */
+:root {
+  --sv-bg: #f6f3f7;                 /* --bg */
+  --sv-surface: #ffffff;            /* --surface */
+  --sv-surface-2: #faf7fb;          /* --surface-2 / --row-hover */
+  --sv-surface-3: #ece7ef;          /* --surface-3 */
+  /* --sidebar に、左上のピンクの光を足したもの */
+  --sv-side:
+    radial-gradient(260px 200px at 0% 0%, rgba(194, 48, 111, .26), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, #fbe9f2 0%, #f7f1f6 60%, #f6f3f7 100%);
+  --sv-line: #ddd5e2;               /* --line */
+  --sv-text: #1d1a22;               /* --text */
+  --sv-muted: #5a5463;              /* --muted */
+  --sv-accent: #c2306f;             /* --primary */
+  --sv-accent-hover: #b52a67;       /* --primary-hover */
+  --sv-accent-soft: #fbdce9;        /* --progress-bg */
+  --sv-accent-deep: #8e1d52;        /* --progress-fg */
+  /* 本文のリンクの色。地の明るさが配色で逆になるので、accent とは別に持つ。
+     ライトは白い地に乗るので濃いピンク（5.3倍）、ダークは暗い地に乗るので淡い緑（13.0倍）。
+     accent をそのまま使うと、ダークで 3.3倍にしかならず読みにくかった */
+  --sv-link: #c2306f;
+  --sv-focus: #a4205a;              /* --focus */
+  --sv-glow: 194 48 111;            /* 帯のまわりの光。accent と同じ色のr g b */
+  --sv-glow2: 194 48 111;            /* もう一色。ロゴの緑（--sv-logo-b）のr g b */
+  --sv-ok: #3d5a0a;                 /* --done-fg */
+  --sv-ok-bg: #e3f1c8;              /* --done-bg */
+  --sv-over: #b42318;               /* --danger */
+  --sv-radius: var(--sv-r3);
+  /* 角丸は3段。14種類ばらけていたのをここに寄せた。
+     2〜4px の細かいもの（棒・点）と 999px（丸薬）は別もの扱いで残す */
+  --sv-r1: 8px;
+  --sv-r2: 12px;
+  --sv-r3: 16px;
+  --sv-shadow: 0 8px 24px rgba(60, 30, 60, .12);   /* --shadow */
+  /* --- 動きの長さと曲線。新しく動きを足すときは、必ずここから選ぶ --- */
+  --sv-ease: cubic-bezier(.2, .7, .3, 1);   /* ふつう */
+  --sv-pop: cubic-bezier(.3, 1.6, .5, 1);   /* 少し行き過ぎて戻る。出てくるものに */
+  --sv-fast: .12s;                          /* 色・影など、その場で変わるもの */
+  --sv-base: .18s;                          /* 出てくる・開く */
+  --sv-exit: .12s;                          /* 消える。出てくるより速くする */
+  --sv-slow: .45s;                          /* 棒やリングなど、量が変わるもの */
+  --sv-side-time: .55s;                     /* サイドバーの開閉。大きく動くのでゆっくり */
+  --sv-w: 208px;
+  --sv-w-narrow: 72px;
+  /* お手本の丸ゴシック。sutalog.js が Google Fonts から読み込む。
+     読めなかったときは、後ろの Windows 標準の書体に落ちる。
+     この書体は 400 / 500 / 700 しか無いので、600 は使わない（700 に寄って重くなる） */
+  /* ===== 文字の大きさは5段だけ =====
+     13種類（10 / 10.5 / 11 / 12 / 12.5 / 13 / 14 / 15 / 16 / 18 / 20 / 22 / 38px）が
+     散らばっていて、どれを使えばいいか決まっていなかった。近いものをまとめて5段にした。
+     新しく書くときも、この5つから選ぶ */
+  --sv-t1: 11px;   /* バッジ・添え字（10 / 10.5 / 11 をまとめた） */
+  --sv-t2: 13px;   /* 本文。いちばんよく使う（12 / 12.5 / 13） */
+  --sv-t3: 15px;   /* 少し大きい本文・項目名（14 / 15 / 16） */
+  --sv-t4: 20px;   /* 小見出し（18 / 20 / 22） */
+  --sv-t5: 38px;   /* 画面のタイトル */
+  --sv-font: "M PLUS Rounded 1c", "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+
+  /* --- 表や科目の色。ダークではこの値だけ差し替える --- */
+  --sv-c0-bg: #fdeaf3;
+  --sv-c0-fg: #9d2b63;
+  --sv-c1-bg: #ece6fb;
+  --sv-c1-fg: #5b3fa8;
+  --sv-c2-bg: #e2f6ec;
+  --sv-c2-fg: #1f6f4a;
+  --sv-c3-bg: #fdeede;
+  --sv-c3-fg: #9a5a1e;
+  --sv-c4-bg: #e4f0fd;
+  --sv-c4-fg: #1f5a93;
+  --sv-c5-bg: #f6e6fb;
+  --sv-c5-fg: #7a2f97;
+  --sv-c6-bg: #fbf4d9;
+  --sv-c6-fg: #7a6413;
+  --sv-c7-bg: #fce7e7;
+  --sv-c7-fg: #9c2b2b;
+  --sv-mon-bg: #eaf6ec;
+  --sv-mon-fg: #2a6b43;
+  --sv-tue-bg: #f0eafb; --sv-tue-fg: #5b3fa8;
+  --sv-fri-bg: #fdeaf3; --sv-fri-fg: #9d2b63;
+  --sv-sat-bg: #e4f0fd; --sv-sat-fg: #1f5a93;
+  --sv-wed-bg: #fdf3e2;
+  --sv-wed-fg: #8a5a17;
+  --sv-thu-bg: #f3eafb;
+  --sv-thu-fg: #6b32a0;
+  --sv-sun-bg: #fdeaea; --sv-sun-fg: #9c2b2b;
+  --sv-edge: #efe8f2;
+  --sv-grid: #f5f1f7;
+
+  /* ===== 白い地に重ねる透かしは4段だけ =====
+     ★ スタログが作る中身は、ダークでも白い。そこに乗せるものは
+       rgb(var(--sv-glow) / 透かし) で作る決まりにしてある（DESIGN.md「白い地の規則」）。
+       その透かしを目分量で決めていて、枠に使った3つが全部 3:1 に届いていなかった。
+       文字と角丸と同じように、段を決めて縛る。
+     ★ box-shadow の光やにじみ（.20〜.55）はこの段に入れない。別の家族。 */
+  --sv-wash: .08;        /* 地にほのかに敷く。ホバー、知らせの札 */
+  --sv-wash-on: .14;     /* 選んであるものの地。ホバーより一段濃く */
+  --sv-wash-edge: .45;   /* 控えめな枠。ほかにも手がかりがあるとき（ラジオ、字） */
+  --sv-wash-line: .75;   /* 枠が唯一の手がかりのとき。白地で 3.53 / 3.26 ＝ 3:1 を満たす最小 .66/.71 の上 */
+
+  /* チェックの形。マスクとして使うので色は持たない（色は背景側で決める）。
+     ★ data: URI にしてあるのは、world: MAIN では拡張機能のURLが書けないため。
+       相対で書くとページ側のURLとして解かれて読めない */
+  --sv-tick: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3 8.4 6.4 11.8 13 4.6" fill="none" stroke="black" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+  --sv-grid2: #f1ecf4;
+  --sv-now-bg: #fdf3f8;
+  --sv-faint: #8b8396;
+  --sv-dot-none: #c9c2d0;
+  --sv-att-ok: #218ecc;
+  --sv-att-no: #e5454a;
+  --sv-att-pub: #2c9763;
+  --sv-att-late: #b17d06;
+  --sv-warn-bg: #fdf0d6;
+  --sv-warn-fg: #825300;
+  --sv-bar-ok: #7fae2e;
+  --sv-accent2: #cc3a7a;
+  --sv-logo-a: #d9407f;             /* ピンク → */
+  --sv-logo-b: var(--sv-logo-a);             /* 緑。白いアイコンが乗るので、両端とも白に3.5以上 */
+}
+
+/* 本物のメニューは隠す。見つからなかったときは隠さないので、必ず何かは出る */
+.sv-hidden { display: none !important; }
+
+/* 画面には出さず、読み上げにだけ出す字。
+   display:none や visibility:hidden だと読み上げからも消えるので、
+   1px に潰して切り抜く昔からの書き方を使う */
+.sv-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* サイドバーのぶん、本文を右にずらす */
+.sv-has-side body { padding-left: var(--sv-w) !important; background: var(--sv-bg) !important; }
+
+/* ===== サイドバー ===== */
+.sv-side {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  width: var(--sv-w);
+  padding: 16px 12px;
+  border-right: 1px solid var(--sv-line);
+  background: var(--sv-side);
+  color: var(--sv-text);
+  font: 14px/1.5 var(--sv-font);
+  text-align: left;
+  overflow-y: auto;
+}
+.sv-side, .sv-side * { box-sizing: border-box; }
+
+.sv-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; }
+/* ロゴと名前をまとめてトップへのリンクにした。中は今までどおり横並び */
+.sv-home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--sv-r2);
+  padding: 2px;
+  margin: -2px;
+  transition: background var(--sv-base) var(--sv-ease);
+}
+.sv-home:hover { background: var(--sv-accent-soft); }
+.sv-home:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 2px; }
+/* ロゴは rogo.png（絵の具の弾けた形に苺。もとは itigo.jpg）。
+   ★ ここに url("rogo.png") と相対で書いてはいけない。
+     world: MAIN で動いているので、**ページ側のURL**（portal.iwasaki.ac.jp/…/rogo.png）
+     として扱われ、読めない。boot.js が chrome.runtime.getURL() で作った本当のURLを
+     --sv-logo-url に入れてくれるので、それを使う */
+.sv-logo {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  /* アプリのアイコンのように、白い角丸の四角を後ろに敷く。
+     絵は contain ではなく 76% にして、まわりに白い余白を残す */
+  background-color: #fff;
+  background-image: var(--sv-logo-url, none);
+  background-position: center;
+  background-size: 76%;
+  background-repeat: no-repeat;
+  border-radius: var(--sv-r1);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .18), inset 0 0 0 1px rgb(0 0 0 / .05);
+}
+/* 名前は、ライトで黒・ダークで白。--sv-text が配色でその2色になるので、それを使う
+   （ライト #1d1a22、ダーク #f3f0f5）。白で固定すると、薄いピンクの地で読めなくなる */
+.sv-brand b { display: block; font-size: var(--sv-t4); font-weight: 700; color: var(--sv-text); letter-spacing: .01em; }
+.sv-brand small { display: block; color: var(--sv-muted); font-size: var(--sv-t1); }
+
+.sv-nav { display: flex; flex-direction: column; gap: 2px; }
+.sv-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  min-height: 44px;            /* 押しやすい大きさ（規則は44px） */
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--sv-r2);
+  background: transparent;
+  color: var(--sv-text) !important;
+  font: 500 14px/1.4 var(--sv-font);
+  text-align: left;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+/* ホバーで地を白っぽくするのはやめた。選択中のピンクの上に重なると濁るため。
+   代わりに少し大きくして、文字をピンクにする */
+.sv-item:hover { background: transparent; color: var(--sv-link); }
+.sv-item.sv-on:hover { color: #fff !important; }
+
+.sv-badge {
+  min-width: 20px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--sv-accent);
+  color: #fff;
+  font-size: var(--sv-t1);
+  text-align: center;
+}
+
+.sv-side hr { width: 100%; margin: 12px 0; border: 0; border-top: 1px solid var(--sv-line); }
+
+.sv-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 12px 14px;
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+}
+.sv-foot b { display: block; font-size: var(--sv-t4); }
+
+/* ===== 開く一覧（ダイジェスト・出席率） ===== */
+.sv-panel {
+  position: fixed;
+  top: 10px; bottom: 10px;
+  left: var(--sv-w);
+  z-index: 2147483001;
+  border-radius: 0 18px 18px 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  max-width: calc(100vw - var(--sv-w));
+  border: 1px solid var(--sv-line);
+  border-left: 0;
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+  color: var(--sv-text);
+  font: 14px/1.5 var(--sv-font);
+  text-align: left;
+}
+.sv-panel header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--sv-line);
+}
+.sv-panel header { gap: 10px; }
+.sv-panel h3 { margin: 0; flex: 1; font-size: calc(var(--sv-t3) * 1.2); font-weight: 700; }
+/* 見出しの小さい絵。サイドバーの同じ項目と同じ絵・同じ色 */
+.sv-panel-ico { flex: none; display: grid; place-items: center; color: var(--sv-accent); }
+.sv-panel-ico .sv-ico { width: 22px; height: 22px; }
+/* 出席確認が通ったとき、赤い丸の場所に描かれるチェック */
+.sv-scribble {
+  flex: none; width: 24px; height: 24px; margin-left: auto;
+  fill: none; stroke: var(--sv-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+}
+.sv-scribble path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sv-scribble-draw .7s cubic-bezier(.5, .1, .3, 1) forwards; }
+.sv-scribble { transition: opacity .5s; }
+.sv-scribble-out { opacity: 0; }
+@keyframes sv-scribble-draw { to { stroke-dashoffset: 0; } }
+.sv-close {
+  border: 0; border-radius: var(--sv-r2);
+  padding: 4px 10px;
+  background: var(--sv-surface-2);
+  font-size: var(--sv-t4); line-height: 1; cursor: pointer;
+}
+.sv-panel-body { padding: 12px; overflow-y: auto; }
+
+.sv-list { margin: 0; padding: 0; list-style: none; }
+.sv-list li + li { border-top: 1px solid var(--sv-line); }
+.sv-list a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: var(--sv-r2);
+  color: var(--sv-text) !important;
+  text-decoration: none !important;
+}
+.sv-list a:hover { background: var(--sv-surface-2); }
+.sv-sub { display: block; color: var(--sv-link); font-size: var(--sv-t1); font-weight: 700; }
+.sv-figure { float: right; font-weight: 700; }
+.sv-over-row .sv-figure { color: var(--sv-over); }
+
+/* ===== いまのコマのカード ===== */
+.sv-card {
+  position: fixed;
+  right: 18px;
+  /* ★ もとは bottom: 18px で画面のいちばん下に出していた。
+     「いまのコマ」は真っ先に見るものなので、下すぎた。上に寄せる。
+     動かした場所は今までどおり覚えるので、下が好きなら引っ張れば戻せる */
+  bottom: 18px;               /* 右下。設定で出さないこともできる（.sv-no-card） */
+  z-index: 2147483000;
+  width: 280px;
+  padding: 16px;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-radius);
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+  color: var(--sv-text);
+  font: 14px/1.5 var(--sv-font);
+  text-align: left;   /* スタログ側の中央そろえが流れ込むので止める */
+}
+.sv-card, .sv-card * { box-sizing: border-box; }
+/* カードの×。パネル・お知らせ・帯と同じく、×でも Esc でも閉じられるようにそろえた */
+.sv-card-x {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  border: 0;
+  border-radius: var(--sv-r1);
+  padding: 2px 8px;
+  background: none;
+  color: var(--sv-muted);
+  font-size: var(--sv-t4);
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--sv-fast) var(--sv-ease), color var(--sv-fast) var(--sv-ease);
+}
+.sv-card-x:hover { background: var(--sv-surface-2); color: var(--sv-text); }
+
+/* 裏返すボタン。×のすぐ左に、同じ大きさで置く */
+.sv-card-turn {
+  position: absolute;
+  top: 6px;
+  right: 40px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--sv-r1);
+  background: none;
+  color: var(--sv-muted);
+  cursor: pointer;
+  transition: background var(--sv-fast) var(--sv-ease), color var(--sv-fast) var(--sv-ease);
+}
+.sv-card-turn:hover { background: var(--sv-surface-2); color: var(--sv-text); }
+.sv-card-turn .sv-ico { width: 16px; height: 16px; }
+
+/* 横に回る。
+   ★ 表と裏を重ねて preserve-3d で回す書き方は使わない。
+     二つの面は丈が違うので、裏を position:absolute にすると表の丈に切られる。
+     **90度まで回したところで中身を入れ替えて、戻す**。見え方は同じで、丈の問題が出ない */
+.sv-card { transition: transform .16s var(--sv-ease); }
+.sv-card.sv-turning { transform: perspective(900px) rotateY(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .sv-card { transition: none; }
+  .sv-card.sv-turning { transform: none; opacity: .4; }
+}
+
+/* 裏の面 */
+.sv-rest-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.sv-rest-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--sv-grid);
+  font-size: var(--sv-t2);
+}
+.sv-rest-list li:first-child { border-top: 0; }
+.sv-rest-when { flex: none; width: 42px; color: var(--sv-muted); font-variant-numeric: tabular-nums; }
+.sv-rest-name { font-weight: 700; }
+.sv-rest-room { color: var(--sv-muted); }
+.sv-card p { margin: 6px 0; text-align: left; }
+
+.sv-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: var(--sv-t2); letter-spacing: .06em;
+}
+/* ★ 角の2つのボタン（⇆ と ×）は宙に浮いているので、見出しの右の字と重なる。
+   ずっと×が左上に落ちていたせいで、この重なりは今まで起きていなかった。
+   ボタン2つぶん（30+30+余白）を空ける */
+.sv-card .sv-head { min-height: 30px; padding-right: 72px; }
+.sv-live { color: var(--sv-link); font-weight: 700; }
+.sv-live::before {
+  content: ""; display: inline-block;
+  width: 7px; height: 7px; margin-right: 6px;
+  border-radius: 50%; background: var(--sv-accent);
+}
+.sv-next, .sv-rest { color: var(--sv-muted); }
+
+.sv-name { margin: 0; font-size: var(--sv-t4); font-weight: 700; line-height: 1.3; }
+.sv-where { color: var(--sv-muted); font-size: var(--sv-t2); }
+
+.sv-attend {
+  display: block; width: 100%;
+  margin: 10px 0 4px;
+  padding: 12px;
+  border: 0; border-radius: var(--sv-r2);
+  background: var(--sv-accent);
+  color: #fff;
+  font: 700 15px/1 var(--sv-font);
+  cursor: pointer;
+  transition: filter var(--sv-fast) var(--sv-ease);
+}
+.sv-attend:hover { filter: brightness(1.12); }
+
+.sv-wait { color: var(--sv-muted); font-size: var(--sv-t2); }
+.sv-done { color: var(--sv-ok); font-size: var(--sv-t2); }
+.sv-rate { display: flex; gap: 10px; font-size: var(--sv-t2); }
+.sv-over { color: var(--sv-over); font-weight: 700; }
+.sv-quiet { color: var(--sv-muted); font-size: var(--sv-t2); }
+
+.sv-links a { color: var(--sv-link); font-size: var(--sv-t2); text-decoration: none; }
+.sv-links a:hover { text-decoration: underline; }
+
+.sv-new {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: var(--sv-r2);
+  background: var(--sv-accent-soft);
+  color: var(--sv-accent-deep);
+  font-size: var(--sv-t2); font-weight: 700;
+}
+
+/* 出席確認が流れた瞬間だけ光らせて気づかせる */
+.sv-flash { animation: sv-flash 1.2s ease-in-out 3; }
+@keyframes sv-flash {
+  50% { box-shadow: 0 0 0 2px var(--sv-accent), 0 8px 30px rgb(var(--sv-glow) / .35); }
+}
+
+/* 画面が狭いときはサイドバーを畳む（本文を潰さない） */
+@media (max-width: 900px) {
+  :root { --sv-w: 0px; }
+  .sv-side { display: none; }
+}
+
+/* ===== TOPの時間割 =====
+   スタログのHTMLはそのまま使う。クラス名が全部付いているので、見た目だけ作り替える。
+   足りないもの（時限の列・見出し・科目のアイコン）だけ sutalog.js が差し込む。
+
+   .table-no-border.padding-md      → 白いカード全体
+   .margin-bottom                   → 週を動かすボタンの列
+   td.week-data                     → 日付の見出し
+   .div-class-name section          → 科目のカード            */
+
+/* 枠を消して、カード1枚に見せる */
+.sv-has-side .panel.panel-default,
+.sv-has-side .table-responsive.other-class {
+  /* border は下の「枠を丸くする」ほうで 1px を当てている。ここでは触らない */
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.sv-has-side .table-no-border.padding-md {
+  padding: 18px 20px !important;
+  font-family: var(--sv-font);
+  border-radius: var(--sv-r3);
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+}
+
+/* --- 見出し（sutalog.js が差し込む） --- */
+.sv-title { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.sv-title-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--sv-r3);
+  /* ロゴと同じ、ピンクと緑の2色。配色で向きが入れ替わる
+     （ライト＝ピンク→緑、ダーク＝緑→ピンク）。
+     ★ 色を直接書かない。前はここに #c2306f と書いてあったせいで、
+       ダークで片方だけ緑になって妙な取り合わせになっていた */
+  background: linear-gradient(135deg, var(--sv-logo-a), var(--sv-logo-b));
+  color: #fff;
+}
+/* 中の線の絵だけ3倍（17px → 51px）。svg() はサイドバーの項目にも使う共通の作りなので、
+   あちらを巻き込まないよう、見出しの中だけで大きさを上書きする。
+   四角も 56 → 76px にした。51px の絵は 56px の枠だと端まで届いて窮屈になる */
+.sv-title-icon .sv-ico { width: 51px; height: 51px; }
+
+/* 読み込みに失敗したときの断り書き。空っぽを「やることなし」と読み違えないように、
+   赤めの枠で目立たせる。黙って空を出すのがいちばん危ない */
+.sv-fail {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--sv-r2);
+  border: 1px solid #e0813f;
+  background: rgb(224 129 63 / .12);
+  color: var(--sv-text);
+  font-size: var(--sv-t2);
+  line-height: 1.6;
+}
+
+.sv-title h1 {
+  display: inline;
+  margin: 0;
+  color: var(--sv-text);
+  font-size: var(--sv-t5);
+  font-weight: 700;
+  letter-spacing: .005em;   /* 太いぶん、字の間は少し詰める */
+  line-height: 1.2;
+}
+.sv-title p { display: inline; margin: 0 0 0 12px; color: var(--sv-muted); font-size: var(--sv-t2); }
+
+/* --- 週を動かすボタン --- */
+.sv-has-side .margin-bottom { display: flex; align-items: center; gap: 8px; margin-bottom: 12px !important; }
+.sv-has-side .margin-bottom .btn {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px !important;
+  border: 1px solid var(--sv-line) !important;
+  border-radius: var(--sv-r2) !important;
+  background: var(--sv-surface) !important;
+  color: var(--sv-muted) !important;
+  font-size: var(--sv-t3);
+  font-weight: 500;
+  line-height: 42px !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+.sv-has-side .margin-bottom .btn:hover { background: var(--sv-surface-2) !important; color: var(--sv-text) !important; }
+.sv-has-side .margin-bottom .today-btn { color: var(--sv-text) !important; }
+.sv-has-side .margin-bottom .btn-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+  padding: 0 20px !important;
+  border-color: transparent !important;
+  background: var(--sv-accent) !important;
+  color: #fff !important;
+}
+.sv-has-side .table-no-border.padding-md .float-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0 6px 0 14px;
+  float: none !important;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface);
+  color: var(--sv-muted);
+  font-size: var(--sv-t2);
+  white-space: nowrap;
+}
+/* ★ この帯の border-color / background / color は、ずっと下の
+   「カテゴリはまるごとピンク」で塗り替えている。片方だけ直しても変わらない */
+.sv-has-side .table-no-border.padding-md .float-right::before {
+  content: "";
+  align-self: stretch;
+  width: 1px;
+  margin-left: -2px;
+  background: transparent;
+}
+.sv-has-side .table-no-border.padding-md .float-right select {
+  height: 28px;
+  padding-left: 12px;
+  border: 0;
+  border-left: 1px solid var(--sv-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sv-text);
+  font-size: var(--sv-t3);
+  font-weight: 500;
+}
+
+/* --- 表 --- */
+/* 見出しと中身が別々の表なので、どちらも列幅を固定して縦線をそろえる */
+.sv-has-side .top-timetable-table,
+.sv-has-side .table-week-data-content {
+  width: 100% !important;
+  margin: 0 !important;
+  border: 0 !important;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.sv-has-side .table-responsive.other-class {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--sv-edge) !important;
+  border-radius: var(--sv-r3);
+}
+.sv-has-side .top-timetable-table td,
+.sv-has-side .table-week-data-content td {
+  border: 0 !important;
+  border-right: 1px solid var(--sv-grid) !important;
+  border-bottom: 1px solid var(--sv-grid) !important;
+}
+.sv-has-side .top-timetable-table td:last-child,
+.sv-has-side .table-week-data-content td:last-child { border-right: 0 !important; }
+.sv-has-side .table-week-data-content tr:last-child td { border-bottom: 0 !important; }
+
+/* 時限の列。幅は見出し・中身の両方で同じにする */
+.sv-has-side .sv-corner,
+.sv-has-side .sv-period { width: 58px; }
+.sv-has-side .sv-corner { background: var(--sv-surface-2); }
+.sv-has-side .sv-period {
+  background: var(--sv-surface-2);
+  color: var(--sv-muted);
+  text-align: center;
+  vertical-align: middle !important;
+}
+.sv-has-side .sv-period b { display: block; color: var(--sv-text); font-size: var(--sv-t2); font-weight: 700; }
+.sv-has-side .sv-period span { display: block; font-size: var(--sv-t1); line-height: 1.35; }
+
+/* 日付の見出し */
+.sv-has-side td.week-data {
+  height: 56px;
+  padding: 0 8px !important;
+  background: var(--sv-fri-bg);
+  color: var(--sv-fri-fg) !important;
+  font-size: var(--sv-t3);
+  font-weight: 700;
+  text-align: center;
+  vertical-align: middle !important;
+}
+.sv-has-side td.week-data[data-sv-day="mon"] { background: var(--sv-mon-bg); color: var(--sv-mon-fg) !important; }
+.sv-has-side td.week-data[data-sv-day="tue"] { background: var(--sv-tue-bg); color: var(--sv-tue-fg) !important; }
+.sv-has-side td.week-data[data-sv-day="wed"] { background: var(--sv-wed-bg); color: var(--sv-wed-fg) !important; }
+.sv-has-side td.week-data[data-sv-day="thu"] { background: var(--sv-thu-bg); color: var(--sv-thu-fg) !important; }
+.sv-has-side td.week-data[data-sv-day="fri"] { background: var(--sv-fri-bg); color: var(--sv-fri-fg) !important; }
+.sv-has-side td.week-data[data-sv-day="sat"] { background: var(--sv-sat-bg); color: var(--sv-sat-fg) !important; }
+.sv-has-side td.week-data[data-sv-day="sun"] { background: var(--sv-sun-bg); color: var(--sv-sun-fg) !important; }
+.sv-has-side td.week-data a { color: inherit !important; }
+
+/* コマの枠。どの行も同じ高さにする */
+.sv-has-side td.top-timetable-table-td {
+  /* height は下で calc((100vh - 240px) / 7) に決め直している */
+  padding: 6px !important;
+  background: var(--sv-surface) !important;
+  vertical-align: middle !important;
+}
+.sv-has-side .div-unit-index { display: none !important; }
+
+/* 科目のカード。アイコン｜（科目名 / 教室）の2段 */
+/* スタログ側が横に余白を持っていて、カードが幅いっぱいにならないので消す。
+   高さも渡して、カードが行いっぱいに立つようにする */
+.sv-has-side .div-class-name { height: 100%; padding: 0 !important; margin: 0 !important; }
+.sv-has-side .div-class-name section {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: var(--sv-r2);
+  background: var(--sv-c0-bg);
+  line-height: 1.3;
+  text-align: left;          /* スタログの中央そろえが流れ込むので止める */
+}
+.sv-has-side .div-class-name section > .sv-ico { flex: none; opacity: .9; }
+.sv-has-side .div-class-name section > .sv-body { flex: 1; min-width: 0; text-align: left; }
+.sv-has-side .div-class-name section a,
+.sv-has-side .div-class-name section a.blue {
+  display: block;
+  color: var(--sv-c0-fg) !important;
+  margin-bottom: 2px;
+  font-size: var(--sv-t2);
+  font-weight: 700;
+  text-align: left !important;
+  text-decoration: none !important;
+}
+.sv-has-side .div-class-name section .text-center {
+  display: inline;
+  color: var(--sv-muted) !important;
+  font-size: var(--sv-t1);
+  font-weight: 400;
+  text-align: left !important;
+}
+.sv-has-side .div-class-name section .text-right {
+  display: inline;
+  color: var(--sv-muted) !important;
+  font-size: var(--sv-t1);
+  text-align: left !important;
+}
+.sv-has-side .div-class-name section .text-right::after { content: " ・"; }
+.sv-has-side .div-class-name section br { display: none; }
+/* 出欠の●はカードの右上に浮かせる。「〃」の行も同じ */
+.sv-has-side .div-class-name section { position: relative; }
+.sv-has-side .div-class-name section .text-left {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  margin: 0;
+}
+/* ●のぶん、文字の右を空けておく（空けないと科目名に重なる） */
+.sv-has-side .div-class-name section[data-sv-att] .sv-body { padding-right: 10px; }
+/* 出欠がまだ付いていないコマに、意味のない灰色の●を出さない */
+.sv-has-side .div-class-name section:not([data-sv-att]) .text-left { display: none; }
+/* 出欠は色の●だけ。文字は消すので、何の色かは title（マウスを乗せると出る）で補う */
+.sv-has-side .div-class-name section .text-left span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--sv-surface);   /* カードの色から浮かせる */
+  /* スタログがタグに直接色を書いているので、!important でないと勝てない */
+  background: var(--sv-dot-none) !important;
+  font-size: 0;
+  line-height: 0;
+  color: transparent !important;
+}
+
+/* ●の色。sutalog.js が data-sv-att に出欠の文字を入れる。
+   小さい丸なので、薄い色だと見えない。濃いめの単色にする */
+.sv-has-side section[data-sv-att="出席"] .text-left span { background: var(--sv-att-ok) !important; }
+.sv-has-side section[data-sv-att="欠席"] .text-left span { background: var(--sv-att-no) !important; }
+.sv-has-side section[data-sv-att="公欠"] .text-left span { background: var(--sv-att-pub) !important; }
+.sv-has-side section[data-sv-att="遅刻"] .text-left span,
+.sv-has-side section[data-sv-att="早退"] .text-left span { background: var(--sv-att-late) !important; }
+
+/* 「〃」は前のコマの続き。上のコマと同じ色にして、ひとつながりに見せる。
+   中身は 〃 だけなので真ん中に置く（色は data-sv-color から来る） */
+.sv-has-side .div-class-name section[data-sv-cont] {
+  justify-content: center;
+  align-items: center;
+  font-size: var(--sv-t2);
+  font-weight: 700;
+}
+/* 色が付かない（上に科目が無い）ときは、何も見せない */
+.sv-has-side .div-class-name section:not([data-sv-color]) {
+  justify-content: center;
+  height: auto;
+  padding: 2px 6px;
+  background: transparent;
+  color: var(--sv-faint);
+  font-size: var(--sv-t1);
+}
+
+/* 科目ごとの色。sutalog.js がその週の科目を並べて順に配る */
+.sv-has-side section[data-sv-color="0"] { background: var(--sv-c0-bg); color: var(--sv-c0-fg); }
+.sv-has-side section[data-sv-color="0"] a, .sv-has-side section[data-sv-color="0"] .sv-ico { color: var(--sv-c0-fg) !important; }
+.sv-has-side section[data-sv-color="1"] { background: var(--sv-c1-bg); color: var(--sv-c1-fg); }
+.sv-has-side section[data-sv-color="1"] a, .sv-has-side section[data-sv-color="1"] .sv-ico { color: var(--sv-c1-fg) !important; }
+.sv-has-side section[data-sv-color="2"] { background: var(--sv-c2-bg); color: var(--sv-c2-fg); }
+.sv-has-side section[data-sv-color="2"] a, .sv-has-side section[data-sv-color="2"] .sv-ico { color: var(--sv-c2-fg) !important; }
+.sv-has-side section[data-sv-color="3"] { background: var(--sv-c3-bg); color: var(--sv-c3-fg); }
+.sv-has-side section[data-sv-color="3"] a, .sv-has-side section[data-sv-color="3"] .sv-ico { color: var(--sv-c3-fg) !important; }
+.sv-has-side section[data-sv-color="4"] { background: var(--sv-c4-bg); color: var(--sv-c4-fg); }
+.sv-has-side section[data-sv-color="4"] a, .sv-has-side section[data-sv-color="4"] .sv-ico { color: var(--sv-c4-fg) !important; }
+.sv-has-side section[data-sv-color="5"] { background: var(--sv-c5-bg); color: var(--sv-c5-fg); }
+.sv-has-side section[data-sv-color="5"] a, .sv-has-side section[data-sv-color="5"] .sv-ico { color: var(--sv-c5-fg) !important; }
+.sv-has-side section[data-sv-color="6"] { background: var(--sv-c6-bg); color: var(--sv-c6-fg); }
+.sv-has-side section[data-sv-color="6"] a, .sv-has-side section[data-sv-color="6"] .sv-ico { color: var(--sv-c6-fg) !important; }
+.sv-has-side section[data-sv-color="7"] { background: var(--sv-c7-bg); color: var(--sv-c7-fg); }
+.sv-has-side section[data-sv-color="7"] a, .sv-has-side section[data-sv-color="7"] .sv-ico { color: var(--sv-c7-fg) !important; }
+
+/* ===== 1画面に収める =====
+   スクロールせずに1〜7限が見えるように、使わないものを消して行の高さを画面から決める */
+
+/* 上の小さい「スケジュール」。下の大きい見出しと二重なので消す */
+.sv-has-side .main > .container > .panel > .panel-heading { display: none !important; }
+
+/* クラス一覧（左の列）。サイドバーから各授業に行けるので使わない */
+.sv-has-side #div-top-left { display: none !important; }
+.sv-has-side #div-top-right { width: 100% !important; }
+
+/* お知らせ。右上の知らせとして出すので、ページからは消す */
+.sv-has-side #div-news { display: none !important; }
+
+/* フッター。1画面に収めるために畳む */
+.sv-has-side .v2-screen > footer { display: none !important; }
+
+/* 行の高さを画面から決める。330px は、見出し・ボタン列・日付の行などの合計のぶん。
+   画面が小さいときは 54px で止めて、それ以上は縮めない（読めなくなるので） */
+.sv-has-side td.top-timetable-table-td {
+  height: calc((100vh - 240px) / 7);
+  min-height: 54px;
+}
+
+/* ===== 右上の知らせ（お知らせが新しくなったとき） ===== */
+.sv-toast {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 2147483002;
+  width: 330px;
+  padding: 14px 16px;
+  border: 1px solid var(--sv-line);
+  border-left: 4px solid var(--sv-accent);
+  border-radius: var(--sv-r3);
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+  color: var(--sv-text);
+  font: 14px/1.5 var(--sv-font);
+  text-align: left;
+  cursor: pointer;
+  animation: sv-slide-in var(--sv-base) var(--sv-pop);
+}
+.sv-toast b { display: block; margin-bottom: 3px; color: var(--sv-link); font-size: var(--sv-t1); }
+.sv-toast h4 { margin: 0 0 4px; font-size: var(--sv-t3); font-weight: 700; }
+.sv-toast p {
+  display: -webkit-box; overflow: hidden;
+  margin: 0; color: var(--sv-muted); font-size: var(--sv-t2);
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+.sv-toast small { display: block; margin-top: 8px; color: var(--sv-muted); font-size: var(--sv-t1); }
+.sv-toast.sv-leaving { animation: sv-slide-out var(--sv-exit) var(--sv-ease) forwards; }
+@keyframes sv-slide-in { from { transform: translateX(24px); opacity: 0 } }
+@keyframes sv-slide-out { to { transform: translateX(24px); opacity: 0 } }
+
+/* 知らせを押したときの全画面 */
+.sv-full {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483003;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  background: rgba(29, 26, 34, .45);
+}
+.sv-full-box {
+  width: min(760px, 100%);
+  max-height: 100%;
+  padding: 32px;
+  overflow-y: auto;
+  border-radius: var(--sv-r3);
+  background: var(--sv-surface);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .3);
+  color: var(--sv-text);
+  font: 15px/1.7 var(--sv-font);
+  text-align: left;
+}
+.sv-full-box h2 { margin: 0 0 6px; font-size: var(--sv-t4); font-weight: 700; }
+.sv-full-box .sv-when { margin-bottom: 20px; color: var(--sv-muted); font-size: var(--sv-t2); }
+.sv-full-box .sv-close { float: right; margin: -8px -8px 0 0; }
+
+/* 右下のカードは、つかんで動かせる */
+.sv-card { cursor: grab; touch-action: none; }
+.sv-card:active { cursor: grabbing; }
+.sv-card a, .sv-card button { cursor: pointer; }
+
+/* ページの外側の余白。1画面に収めるために詰める */
+.sv-has-side .v2-screen { padding-bottom: 0 !important; }
+.sv-has-side .main > .container > .panel { margin-bottom: 0 !important; }
+.sv-has-side .main { padding-top: 0 !important; }
+.sv-has-side .main > .container { padding-top: 0 !important; }
+
+/* ===== 画像から取り入れたもの ===== */
+
+/* サイドバーの行：アイコン｜文字｜件数 */
+.sv-item .sv-ico { flex: none; width: 22px; height: 22px; opacity: .75; }
+.sv-item-text { flex: 1; }
+.sv-item:hover .sv-ico { opacity: 1; }
+/* ホバーで絵が小さく震える（左右に数度、2回ほど） */
+.sv-item:hover .sv-ico, .sv-item:focus-visible .sv-ico { animation: sv-ico-shake .45s ease-in-out; }
+@keyframes sv-ico-shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-7deg); }
+  80% { transform: rotate(4deg); }
+}
+
+/* 下の欄の棒。今日のコマのうち、終わったぶん */
+.sv-bar {
+  display: block;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--sv-surface-3);
+  overflow: hidden;
+}
+.sv-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sv-accent);
+  transition: width var(--sv-slow) var(--sv-ease);
+}
+
+/* ボタンの列の右に並べる、ひと目でわかる数字 */
+.sv-has-side .sv-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-family: var(--sv-font);
+}
+.sv-has-side .sv-stats span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface-2);
+  line-height: 36px;
+  white-space: nowrap;
+}
+.sv-has-side .sv-stats i { color: var(--sv-muted); font-size: var(--sv-t1); font-style: normal; }
+.sv-has-side .sv-stats b { color: var(--sv-text); font-size: var(--sv-t2); font-weight: 700; }
+
+/* カテゴリと年度は見出しの行へ移す（ボタンの列を数字に明け渡す） */
+.sv-title .float-right { margin-left: auto; }
+
+/* いちばん下の枠（7限）に出す、その日の出席率と予定 */
+.sv-has-side .sv-dayfoot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;                         /* 予定が多い日は、枠の中で送る */
+  border-radius: 12px;                      /* 空きコマの点線の枠と同じ丸み */
+  background: var(--sv-surface-2);
+  font-family: var(--sv-font);
+  text-align: center;
+}
+.sv-has-side .sv-dayfoot > :first-child { margin-top: auto; }
+.sv-has-side .sv-dayfoot > :last-child { margin-bottom: auto; }
+.sv-has-side .sv-dayrate { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 6px; }
+.sv-has-side .sv-dayrate:only-child { flex-direction: column; align-items: center; }
+.sv-has-side .sv-dayrate span { color: var(--sv-muted); font-size: var(--sv-t1); }
+.sv-has-side .sv-dayrate b { color: var(--sv-c2-fg); font-size: var(--sv-t3); font-weight: 700; }
+.sv-has-side .sv-dayrate-low b { color: var(--sv-over); }
+.sv-has-side .sv-dayplan { padding: 0 6px; font-size: var(--sv-t1); line-height: 1.4; }
+.sv-has-side .sv-dayplan > div + div { margin-top: 4px; }
+.sv-has-side .sv-dayplan a { font-weight: 700; }
+.sv-has-side .sv-dayplan .top-schedule-title { margin: 0; padding: 0; }
+.sv-has-side .table-week-data-content { padding-left: 64px !important; }   /* 時限の列のぶん。日付と縦をそろえる */
+.sv-has-side .table-week-data-content td.sv-moved > * { display: none; }
+
+/* カード：のこり時間をピンクの印に、リンクを押しやすいボタンに */
+.sv-rest {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--sv-accent-soft);
+  color: var(--sv-accent-deep) !important;
+  font-size: var(--sv-t1);
+  font-weight: 700;
+}
+.sv-links { margin-top: 12px !important; }
+.sv-links a {
+  display: block;
+  padding: 11px;
+  border-radius: var(--sv-r2);
+  background: var(--sv-accent);
+  color: #fff !important;
+  font-weight: 700;
+  text-align: center;
+}
+.sv-links a:hover { filter: brightness(1.1); text-decoration: none; }
+.sv-links a::after { content: " →"; }
+
+/* ===== 日・週・月の切り替え =====
+   週はスタログの表をそのまま。日と月はこちらで描いて、表の下に置いておき、
+   選ばれていないほうを隠す（作り直さないので、切り替えが速い） */
+
+.sv-has-side .sv-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--sv-r3);
+  background: var(--sv-surface-2);
+}
+.sv-has-side .sv-tabs button {
+  min-width: 48px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--sv-r1);
+  background: transparent;
+  color: var(--sv-muted);
+  font: 700 14px/1 var(--sv-font);
+  cursor: pointer;
+}
+.sv-has-side .sv-tabs button:hover { color: var(--sv-text); }
+/* 塗るのは下の帯（sv-tabmark）1枚だけ。ここは文字の色だけ */
+.sv-has-side .sv-tabs .sv-on { background: transparent; color: #fff; }
+
+/* 選ばれていない画面を隠す */
+.sv-has-side .sv-day, .sv-has-side .sv-month { display: none; }
+.sv-has-side [data-sv-view="day"] .sv-day,
+.sv-has-side [data-sv-view="month"] .sv-month { display: block; }
+
+/* 切り替えたときに、出てくるほうだけ短くふわっと。
+   display が none から変わると、この animation は毎回やり直される */
+.sv-has-side [data-sv-view="day"] .sv-day,
+.sv-has-side [data-sv-view="month"] .sv-month,
+.sv-has-side [data-sv-view="week"] .table-responsive.other-class {
+  animation: sv-view-in .14s var(--sv-ease) both;
+}
+@keyframes sv-view-in { from { opacity: 0; transform: translateY(4px); } }
+.sv-has-side [data-sv-view="day"] .table-responsive.other-class,
+.sv-has-side [data-sv-view="month"] .table-responsive.other-class { display: none; }
+/* 週を動かすボタンは、週の画面のときだけ意味がある */
+.sv-has-side [data-sv-view="day"] .margin-bottom .btn,
+.sv-has-side [data-sv-view="month"] .margin-bottom .btn { display: none; }
+/* 月表示はこちらの「月」タブと二重なので、どの画面でも出さない */
+.sv-has-side .margin-bottom .btn-info { display: none !important; }
+
+.sv-empty { padding: 60px 0; color: var(--sv-muted); text-align: center; }
+
+/* ===== 日 ===== */
+.sv-day { font-family: var(--sv-font); }
+.sv-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--sv-edge);
+  border-radius: var(--sv-r3);
+  background: var(--sv-surface);
+}
+.sv-day-head h2 { margin: 2px 0 4px; font-size: var(--sv-t4); font-weight: 700; }
+.sv-day-head p { margin: 0; font-size: var(--sv-t2); }
+.sv-go {
+  flex: none;
+  padding: 13px 22px;
+  border-radius: var(--sv-r2);
+  background: var(--sv-accent);
+  color: #fff !important;
+  font-weight: 700;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+.sv-go::after { content: " →"; }
+.sv-go:hover { filter: brightness(1.1); }
+
+.sv-day-main { display: flex; align-items: flex-start; gap: 16px; }
+
+.sv-steps {
+  flex: 1;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  border: 1px solid var(--sv-edge);
+  border-radius: var(--sv-r3);
+  background: var(--sv-surface);
+}
+.sv-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  border-left: 3px solid transparent;
+}
+.sv-step .sv-when { width: 44px; color: var(--sv-muted); font-size: var(--sv-t2); }
+.sv-step .sv-dot {
+  flex: none;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--sv-line);
+}
+.sv-step-body { flex: 1; min-width: 0; font-size: var(--sv-t3); }
+.sv-step-body b { margin-right: 6px; color: var(--sv-muted); font-size: var(--sv-t2); font-weight: 700; }
+.sv-step-body small { display: block; color: var(--sv-muted); font-size: var(--sv-t1); }
+.sv-step .sv-state { color: var(--sv-muted); font-size: var(--sv-t2); }
+
+.sv-step-done { opacity: .5; }
+.sv-step-now {
+  border-left-color: var(--sv-accent);
+  background: var(--sv-now-bg);
+}
+.sv-step-now .sv-dot { background: var(--sv-accent); box-shadow: 0 0 0 4px var(--sv-accent-soft); }
+.sv-step-now .sv-state { color: var(--sv-link); font-weight: 700; }
+.sv-step-next .sv-dot { background: var(--sv-accent-soft); }
+
+.sv-day-side {
+  flex: none;
+  width: 240px;
+  padding: 18px 20px;
+  border: 1px solid var(--sv-edge);
+  border-radius: var(--sv-r3);
+  background: var(--sv-surface);
+}
+.sv-day-side h3 { margin: 0 0 10px; font-size: var(--sv-t3); font-weight: 700; }
+.sv-day-side p { margin: 2px 0; }
+.sv-big { font-size: var(--sv-t5); font-weight: 700; line-height: 1.1; color: var(--sv-link); }
+.sv-big small { font-size: var(--sv-t3); }
+.sv-mid { font-size: var(--sv-t4); font-weight: 700; }
+.sv-day-side .sv-bar { margin: 8px 0 14px; }
+.sv-day-side .sv-bar i { background: var(--sv-bar-ok); }
+
+/* ===== 月 ===== */
+.sv-month { font-family: var(--sv-font); }
+.sv-month-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sv-month-head b { font-size: var(--sv-t4); }
+.sv-month-head button {
+  width: 40px; height: 40px;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface);
+  color: var(--sv-muted);
+  font-size: var(--sv-t3);
+  cursor: pointer;
+}
+.sv-month-head button:hover { background: var(--sv-surface-2); color: var(--sv-text); }
+.sv-month-head .sv-quiet { margin-left: auto; }
+
+.sv-mweek, .sv-mgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.sv-mweek { margin-bottom: 6px; }
+.sv-mweek span { color: var(--sv-muted); font-size: var(--sv-t2); font-weight: 700; text-align: center; }
+
+.sv-mday {
+  min-height: 74px;
+  padding: 7px 8px;
+  border: 1px solid var(--sv-grid2);
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface);
+}
+.sv-mday b { color: var(--sv-text); font-size: var(--sv-t2); font-weight: 700; }
+.sv-mday.sv-out { background: var(--sv-surface-2); opacity: .5; }
+.sv-mday.sv-today-cell { border-color: var(--sv-accent); background: var(--sv-now-bg); }
+
+.sv-mdots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.sv-mdot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--sv-line);     /* 記録なし */
+}
+.sv-mdot[data-sv-att="出席"] { background: var(--sv-att-ok); }
+.sv-mdot[data-sv-att="欠席"] { background: var(--sv-att-no); }
+.sv-mdot[data-sv-att="公欠"] { background: var(--sv-att-pub); }
+.sv-mdot[data-sv-att="遅刻"], .sv-mdot[data-sv-att="早退"] { background: var(--sv-att-late); }
+
+/* 画面が狭いときは、日の画面を1列にする */
+@media (max-width: 1150px) {
+  .sv-day-main { flex-direction: column; }
+  .sv-day-side { width: 100%; }
+}
+
+/* ===== 選択中の印・サイドバーの開閉 =====
+   どちらも osiniki.pythonanywhere.com と同じ作りに合わせた */
+
+/* いま開いているページの項目。ピンクで塗って、下に光を落とす */
+/* 塗るのは下の帯1枚だけ（sv-marker）。ここは文字の色だけ変える。
+   項目ごとに塗ると、選び直したときにパッと切り替わって滑って見えない */
+.sv-item.sv-on { color: #fff !important; }
+.sv-item.sv-on .sv-ico { opacity: 1; }
+.sv-item.sv-on .sv-badge { background: rgba(255, 255, 255, .28); }
+.sv-item { transition: background var(--sv-fast) var(--sv-ease), color var(--sv-fast) var(--sv-ease); }
+
+/* キーボードで動かしたとき、どこにいるか分かるようにする */
+.sv-item:focus-visible, .sv-toggle:focus-visible, .sv-tabs button:focus-visible,
+.sv-go:focus-visible, .sv-close:focus-visible, .sv-attend:focus-visible {
+  outline: 2px solid var(--sv-focus);
+  outline-offset: 2px;
+}
+
+/* ロゴの行と、畳むボタン */
+.sv-brand { position: relative; }
+.sv-brand-text { flex: 1; min-width: 0; }
+.sv-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--sv-r1);
+  background: transparent;
+  color: var(--sv-muted);
+  cursor: pointer;
+}
+.sv-toggle:hover { background: var(--sv-surface-3); color: var(--sv-text); }
+
+/* 下の欄のリング（サイトの「完了率」と同じ形） */
+.sv-ring { position: relative; flex: none; width: 42px; height: 42px; }
+.sv-ring svg { width: 42px; height: 42px; transform: rotate(-90deg); }
+.sv-ring circle { fill: none; stroke-width: 4; }
+.sv-ring-bg { stroke: var(--sv-accent-soft); }
+.sv-ring-fg {
+  stroke: var(--sv-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 0 97.39;
+  transition: stroke-dasharray var(--sv-slow) var(--sv-ease);
+}
+.sv-ring-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--sv-accent-deep);
+  font-size: var(--sv-t1);
+  font-style: normal;
+  font-weight: 700;
+}
+.sv-foot-text { min-width: 0; }
+
+/* ===== 畳んだとき：アイコンだけ ===== */
+.sv-narrow { --sv-w: var(--sv-w-narrow); }
+.sv-narrow .sv-side { padding: 16px 10px; }
+.sv-narrow .sv-item-text,
+.sv-narrow .sv-brand-text,
+.sv-narrow .sv-foot-text,
+.sv-narrow .sv-side hr { display: none; }
+
+.sv-narrow .sv-brand { flex-direction: column; gap: 8px; padding: 0 0 14px; }
+.sv-narrow .sv-home { flex: none; }
+.sv-narrow .sv-item { justify-content: center; padding: 11px 0; }
+.sv-narrow .sv-foot { justify-content: center; padding: 10px; }
+
+/* 畳んだときの件数は、数字だと幅が足りない（「85.7%」がはみ出した）。
+   小さい点だけにして「何かある」ことだけ伝える。数字は広げれば読める */
+.sv-narrow .sv-item { position: relative; }
+.sv-narrow .sv-badge {
+  position: absolute;
+  top: 6px;
+  right: 12px;
+  width: 8px;
+  min-width: 0;
+  height: 8px;
+  padding: 0;
+  border: 2px solid var(--sv-bg);
+  border-radius: 50%;
+  font-size: 0;
+  overflow: hidden;
+}
+/* 出席率は知らせではないので、畳んだときは点も出さない */
+.sv-narrow .sv-badge-quiet { display: none; }
+
+/* 畳むと文字が消えるので、動きを付けて「畳んだ」と分かるようにする */
+.sv-side, .sv-has-side body { transition: width var(--sv-side-time) var(--sv-ease), padding-left var(--sv-side-time) var(--sv-ease); }
+
+/* ===== 上のまとめの数字に、色とアイコンを足す（サイトの集計カードと同じ考え） ===== */
+.sv-has-side .sv-stats span { transition: background var(--sv-fast) var(--sv-ease); }
+.sv-has-side .sv-stats span:nth-child(1) { background: var(--sv-accent-soft); }
+.sv-has-side .sv-stats span:nth-child(1) b { color: var(--sv-accent-deep); }
+.sv-has-side .sv-stats span:nth-child(2) { background: var(--sv-ok-bg); }
+.sv-has-side .sv-stats span:nth-child(2) b { color: var(--sv-ok); }
+.sv-has-side .sv-stats span:nth-child(3) { background: var(--sv-warn-bg); }
+.sv-has-side .sv-stats span:nth-child(3) b { color: var(--sv-warn-fg); }
+.sv-has-side .sv-stats span:nth-child(4) { background: var(--sv-surface-2); }
+
+/* ===== ダーク配色 =====
+   色は osiniki.pythonanywhere.com のダーク配色から取った。
+   上で全部を変数にしてあるので、ここは値を差し替えるだけ。 */
+:root[data-sv-theme="dark"] {
+  --sv-bg: #121214;                 /* --bg */
+  --sv-surface: #1b1b1f;            /* --surface */
+  --sv-surface-2: #222227;          /* --surface-2 */
+  --sv-surface-3: #2c2c33;          /* --surface-3 */
+  /* 左上の光も緑に。ここも前はピンクのままだった */
+  --sv-side:
+    radial-gradient(260px 200px at 0% 0%, rgba(60, 204, 36, .22), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, #16220f 0%, #161a14 55%, #131513 100%);
+  --sv-line: #34343c;               /* --line */
+  --sv-text: #f3f0f5;               /* --text */
+  --sv-muted: #bdb8c6;              /* --muted */
+  /* ダークはピンクではなく緑。ロゴの緑（#3ccc24）が元。
+     明るさはピンクのときと合わせてある（下の数字は対比）:
+       accent      白文字を乗せて 5.23（ピンクは 5.32）… 帯やボタンの地になる
+       accent-deep 地に対して 14.2（ピンクは 11.3）  … 文字として使う
+     accent は「地」にも「文字」にもなるので、白文字が 4.5 を切らない範囲で
+     いちばん明るい緑を選んである。これより明るくすると白文字が読めなくなる */
+  --sv-accent: #247d14;             /* --primary */
+  --sv-accent-hover: #1f6e11;
+  --sv-accent-soft: #1e3317;        /* --progress-bg */
+  --sv-accent-deep: #b3f0a0;        /* --progress-fg */
+  --sv-link: #b3f0a0;               /* 暗い地に乗る。濃い緑だと 3.3倍で読めない */
+  --sv-focus: #93e87e;              /* --focus */
+  --sv-glow: 36 125 20;             /* 帯のまわりの光。accent（#247d14）と同じ */
+  --sv-glow2: 36 125 20;           /* もう一色。ライトと向きが逆（--sv-logo-b のピンク） */
+  --sv-accent2: #2f9a1b;
+  --sv-logo-a: #359222;             /* 緑 → */
+  --sv-logo-b: var(--sv-logo-a);             /* ピンク（ライトと向きが逆） */
+  /* 完了の緑。主役色も緑にしたので、色あいを 85° → 72° まで黄色に寄せて、
+     「選択中（濃い緑 111°の塗り）」と「完了（淡い黄緑の文字）」を見分けやすくした */
+  --sv-ok: #cfe86a;                 /* --done-fg */
+  --sv-ok-bg: #25331a;              /* --done-bg */
+  --sv-over: #ff9f94;               /* --danger */
+  --sv-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+
+  /* 科目の色。向こうの --tag-N を使い、足りない3色は同じ作りで足した */
+  --sv-c0-bg: #4a1d37; --sv-c0-fg: #ffc2dd;
+  --sv-c1-bg: #3b2850; --sv-c1-fg: #dccbf5;
+  --sv-c2-bg: #2d3f16; --sv-c2-fg: #c5ec8a;
+  --sv-c3-bg: #5a3a12; --sv-c3-fg: #ffd9a1;
+  --sv-c4-bg: #1d3a4a; --sv-c4-fg: #a9ddf5;
+  --sv-c5-bg: #40255a; --sv-c5-fg: #e2c8ff;
+  --sv-c6-bg: #4a401d; --sv-c6-fg: #f0e3a0;
+  --sv-c7-bg: #4a1d1d; --sv-c7-fg: #f5b4b4;
+
+  /* 曜日の見出しは、授業カードと同じ濃さだと騒がしい。
+     地はほぼ無彩色（#222227 に少しだけ色を混ぜた程度）にして、色は文字で伝える */
+  --sv-mon-bg: #202720; --sv-mon-fg: #a8cf7a;
+  --sv-tue-bg: #24222b; --sv-tue-fg: #c0b0e0;
+  --sv-wed-bg: #272420; --sv-wed-fg: #e8c58a;
+  --sv-thu-bg: #252130; --sv-thu-fg: #cdbbe8;
+  --sv-fri-bg: #2a2127; --sv-fri-fg: #f0a8c8;
+  --sv-sat-bg: #1f252b; --sv-sat-fg: #8fc8e8;
+  --sv-sun-bg: #2a2022; --sv-sun-fg: #f0a0a0;
+
+  --sv-edge: #2f2f37;
+  --sv-grid: #2a2a31;
+  --sv-grid2: #2a2a31;
+  --sv-now-bg: #2a1622;
+  --sv-faint: #8a8398;
+  --sv-dot-none: #44444e;
+
+  /* ●は暗い地の上なので、少し明るくする */
+  --sv-att-ok: #5bbcf0; --sv-att-no: #ff6b70;
+  --sv-att-pub: #4cc98a; --sv-att-late: #ffc247;
+
+  --sv-warn-bg: #3a2c14; --sv-warn-fg: #ffd166;
+  --sv-bar-ok: #7fae2e;
+}
+
+/* ダークのときは、スタログ本体の白い面も暗くする（白いままだと目が痛い） */
+:root[data-sv-theme="dark"].sv-has-side body,
+:root[data-sv-theme="dark"].sv-has-side .v2-container,
+:root[data-sv-theme="dark"].sv-has-side .v2-screen,
+:root[data-sv-theme="dark"].sv-has-side .main { background: var(--sv-bg) !important; color: var(--sv-text) !important; }
+
+/* ===== ダークで白いままだった面の、総まとめ =====
+   ★ はじめ `:root[...] :is(.sv-has-side, .sv-tint) :is(...)` と**空白を入れて**書いて、
+     一つも当たらなかった。.sv-has-side と .sv-tint は :root（html）**自身**に付く印なので、
+     空白を入れると「html の子孫にある .sv-has-side」を探しに行ってしまう。
+     この並びでは空白を入れない。
+   ★ すぐ上の行で .main の文字を --sv-text（明るい色）にしている。だから
+     **スタログが自前で白い地を塗っている箱が一つでも残っていると、
+     明るい文字が白地に乗って消える**。これが「文字が見えない」の正体。
+   ★ これを「見つけるたびに1件ずつ足す」でやってきて、何度も取りこぼした。
+     実際に残っていたのは、お問い合わせの fieldset と、公開クラス一覧の .alert。
+     どちらも .panel の中に入れ子で、外側だけ塗っても中が白いままだった。
+   ★ 地を塗る箱は Bootstrap 3 の決まったものしかない。1件ずつ足すのをやめて、
+     ここで一度に全部押さえる。まだ見ていないページでも、同じ箱なら効く。
+   ★ こちらが意図して作り込んだもの（.panel / .panel-heading / .modal-* / .btn の色分け）は
+     この並びに入れない。入れても後ろの指定が勝つが、読む人が迷う。 */
+:root[data-sv-theme="dark"]:is(.sv-has-side, .sv-tint) :is(
+  fieldset,
+  .well, .jumbotron, .thumbnail,
+  .dropdown-menu, .popover, .popover-title, .popover-content,
+  .input-group-addon, .breadcrumb,
+  .pagination > li > a, .pagination > li > span,
+  .list-group, .panel-footer, .tab-content,
+  .nav-tabs > li > a, .nav-pills > li > a
+) {
+  background-color: var(--sv-surface) !important;
+  border-color: var(--sv-line) !important;
+  color: var(--sv-text) !important;
+}
+
+/* 知らせの箱は、地を surface で塗りつぶすと**意味の色が消える**。
+   警告は警告のまま、ダークでも読める組み合わせに置き換える */
+:root[data-sv-theme="dark"]:is(.sv-has-side, .sv-tint) .alert {
+  border-color: var(--sv-line) !important;
+  background-color: var(--sv-surface-2) !important;
+  color: var(--sv-text) !important;
+}
+:root[data-sv-theme="dark"]:is(.sv-has-side, .sv-tint) .alert-warning {
+  background-color: var(--sv-warn-bg) !important;
+  color: var(--sv-warn-fg) !important;
+}
+:root[data-sv-theme="dark"]:is(.sv-has-side, .sv-tint) .alert-success {
+  background-color: var(--sv-ok-bg) !important;
+  color: var(--sv-ok) !important;
+}
+:root[data-sv-theme="dark"]:is(.sv-has-side, .sv-tint) .alert-danger {
+  background-color: var(--sv-accent-soft) !important;
+  color: var(--sv-over) !important;
+}
+/* 知らせの箱の中の字は、箱が決めた色を継ぐ。
+   スタログが <b> や <p> に #333 を直書きしていることがあるので剥がす */
+:root[data-sv-theme="dark"]:is(.sv-has-side, .sv-tint) .alert :is(b, strong, p, span, small, a) {
+  color: inherit !important;
+}
+:root[data-sv-theme="dark"].sv-has-side .table-no-border.padding-md { background: var(--sv-surface); }
+:root[data-sv-theme="dark"].sv-has-side td.top-timetable-table-td { background: var(--sv-surface) !important; }
+:root[data-sv-theme="dark"].sv-has-side .sv-period,
+:root[data-sv-theme="dark"].sv-has-side .sv-corner { background: var(--sv-surface-2); }
+:root[data-sv-theme="dark"].sv-has-side .sv-stats span:nth-child(4) { background: var(--sv-surface-2); }
+
+/* 配色の切り替えボタン。画面の右上に固定（どのページでも同じ場所） */
+.sv-theme {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 2147483001;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+  color: var(--sv-muted);
+  cursor: pointer;
+  transition: background var(--sv-fast) var(--sv-ease), color var(--sv-fast) var(--sv-ease);
+}
+.sv-theme:hover { background: var(--sv-surface-2); color: var(--sv-link); }
+
+/* ボタンのぶん、右上の「カテゴリ」が下に来ないよう場所を空ける */
+.sv-has-side .sv-title { padding-right: 52px; }
+:root:not([data-sv-theme="dark"]) .sv-theme-moon { display: none; }
+:root[data-sv-theme="dark"] .sv-theme-sun { display: none; }
+
+/* ===== サイドバーの作り替え =====
+   スタログのHTML順のままだとログアウトが真ん中に来るので、使う順に3つに分ける */
+
+.sv-label {
+  margin: 14px 0 6px;
+  padding: 0 14px;
+  color: var(--sv-muted);
+  font-size: var(--sv-t1);
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.sv-brand + .sv-label { margin-top: 4px; }
+
+/* 「今日のチェック」は毎日見るもの。少し強く見せる */
+.sv-mine .sv-item { font-weight: 700; }
+.sv-mine .sv-ico { opacity: .9; }
+
+/* 外に出るものは、いちばん下に寄せて静かにする */
+.sv-leave { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--sv-line); }
+.sv-leave .sv-item { color: var(--sv-muted) !important; font-weight: 500; }
+.sv-leave .sv-item:hover { color: var(--sv-link) !important; }
+.sv-leave + .sv-foot { margin-top: 10px; }
+
+/* 出席率の％は、件数と違って知らせではないので静かに */
+.sv-badge-quiet {
+  background: var(--sv-surface-3) !important;
+  color: var(--sv-muted) !important;
+  font-weight: 700;
+}
+.sv-item.sv-on .sv-badge-quiet { background: rgba(255, 255, 255, .28) !important; color: #fff !important; }
+
+/* 畳んだときは見出しと区切りを消す */
+.sv-narrow .sv-label { display: none; }
+.sv-narrow .sv-leave { border-top: 1px solid var(--sv-line); padding-top: 10px; }
+
+/* ===== ページを移るとき =====
+   スタログは普通のページ遷移。待っているあいだ何も起きないと固まって見えるので、
+   上に細い棒を出して、本文はふわっと出す */
+.sv-loading {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 2147483004;
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--sv-accent), var(--sv-accent2));
+  transition: width 1.2s var(--sv-ease);
+}
+.sv-has-side .main { animation: sv-fade-in .16s var(--sv-ease) both; }
+@keyframes sv-fade-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ===== 動きの土台 =====
+   UIスキルの決まり（検索結果）に合わせた。
+     ・動きを減らす設定は必ず守る（High）
+     ・長さは決めた値から選ぶ。その場その場で秒数を書かない（Medium）
+     ・1つの画面で動かすのは1〜2か所まで（High）。足しすぎると酔う
+
+   これから動きを足すときは、下の道具を使えば上の3つを自動的に守れる。 */
+
+/* 出てくるとき。sv-i を付けると、順番に少しずつ遅れて出る（最大8個まで） */
+.sv-in { animation: sv-rise var(--sv-base) var(--sv-ease) both; }
+.sv-in[style*="--sv-i"] {
+  animation-delay: calc(min(var(--sv-i), 14) * 32ms);
+}
+@keyframes sv-rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* 消えるとき。出てくるより速くする（そのほうが待たされた感じがしない） */
+/* 押した感じ。クリックできるもの全部に効かせる */
+.sv-tabs button:active, .sv-go:active,
+.sv-attend:active, .sv-theme:active, .sv-toggle:active { transform: scale(.97); }
+.sv-item, .sv-tabs button, .sv-go, .sv-attend, .sv-theme, .sv-toggle {
+  transition: transform var(--sv-fast) var(--sv-ease),
+              background var(--sv-fast) var(--sv-ease),
+              color var(--sv-fast) var(--sv-ease);
+}
+
+/* ===== 動きを減らす設定のとき =====
+   1か所にまとめてある。ここだけ見れば、全部止まることが分かる。
+   こちらが足したものだけを止める（スタログ本体の動きには触らない） */
+@media (prefers-reduced-motion: reduce) {
+  [class*="sv-"],
+  [class*="sv-"]::before,
+  [class*="sv-"]::after,
+  .sv-has-side .main {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .sv-tabs button:active, .sv-go:active,
+  .sv-attend:active, .sv-theme:active, .sv-toggle:active { transform: none; }
+  /* 光って知らせるものは、動かす代わりに枠で見せる */
+  .sv-flash { border-color: var(--sv-accent); }
+}
+
+/* ===== 配色を切り替えるときの円 =====
+   View Transitions で、押したボタンのところから円が広がる。
+   下の2行が無いと、ブラウザが勝手に入れる「ふわっと消えて出る」が重なって濁る */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* 新しい配色が上に乗って、円で広がっていく */
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/* ===== サイドバーを開いたときに、中身が順に出てくる =====
+   畳んだ状態から広げたときと、ページを開いたときだけ。畳むときは出さない。
+   横から出すと、広がる動きとぶつかって見えるので、下から少しだけ上げる */
+.sv-side .sv-in {
+  /* animation の一括指定は delay も 0 に戻してしまう。
+     あとに書いたこちらが勝つので、遅れもこの中で指定すること */
+  animation: sv-side-in var(--sv-base) var(--sv-ease) both;
+  animation-delay: calc(min(var(--sv-i, 0), 14) * 32ms);
+}
+@keyframes sv-side-in {
+  from { opacity: 0; transform: translateX(-10px); }
+}
+
+/* 畳んでいるあいだ、文字は幅が変わる途中で見えると崩れるので隠しておく */
+.sv-narrow .sv-side { overflow-x: hidden; }
+
+/* 今日の流れの●も、出欠で色を変える（表やカレンダーと同じ色） */
+.sv-step .sv-dot[data-sv-att="出席"] { background: var(--sv-att-ok); }
+.sv-step .sv-dot[data-sv-att="欠席"] { background: var(--sv-att-no); }
+.sv-step .sv-dot[data-sv-att="公欠"] { background: var(--sv-att-pub); }
+.sv-step .sv-dot[data-sv-att="遅刻"],
+.sv-step .sv-dot[data-sv-att="早退"] { background: var(--sv-att-late); }
+
+/* 一覧の上に出す説明。件数が多い理由を先に書いておく */
+.sv-note {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface-2);
+  color: var(--sv-muted);
+  font-size: var(--sv-t2);
+  line-height: 1.6;
+}
+
+/* この2週間のものは、ひと目で分かるように左に印を付ける */
+.sv-list .sv-near a { border-left: 3px solid var(--sv-accent); border-radius: 0 10px 10px 0; }
+.sv-list .sv-near .sv-sub { color: var(--sv-link); }
+
+/* ===== メール・マイページなど、時間割以外のページ =====
+   スタログの素の見た目のままだと、トップと別のサイトのように見える。
+   ダークだと白い表に白い文字が乗って読めなくなるので、ここは必ず要る。
+
+   .sv-plain（時間割が無いページ）にだけ当てる。
+   トップにも当てると、こちらの指定のほうが強くなって時間割が壊れる */
+
+.sv-plain.sv-has-side body { font-family: var(--sv-font); }
+.sv-plain.sv-has-side .main { padding: 8px 0 40px !important; }
+
+/* 枠 */
+.sv-plain.sv-has-side .main .panel,
+.sv-plain.sv-has-side .main .panel-default {
+  margin-bottom: 16px !important;
+  border: 1px solid var(--sv-edge) !important;
+  border-radius: var(--sv-r3) !important;
+  background: var(--sv-surface) !important;
+  box-shadow: var(--sv-shadow) !important;
+  overflow: hidden;
+}
+.sv-plain.sv-has-side .main .panel-heading {
+  padding: 14px 18px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sv-grid) !important;
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-text) !important;
+  font-size: var(--sv-t3);
+  font-weight: 700;
+}
+.sv-plain.sv-has-side .main .panel-body { padding: 16px 18px !important; }
+
+/* 表 */
+.sv-plain.sv-has-side .main table { background: var(--sv-surface) !important; color: var(--sv-text) !important; }
+.sv-plain.sv-has-side .main table th,
+.sv-plain.sv-has-side .main table td {
+  border-color: var(--sv-grid) !important;
+  background: transparent !important;
+  color: inherit !important;
+  vertical-align: middle !important;
+}
+.sv-plain.sv-has-side .main table thead th,
+.sv-plain.sv-has-side .main table th {
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-muted) !important;
+  font-size: var(--sv-t2);
+  font-weight: 700;
+}
+.sv-plain.sv-has-side .main table.table > tbody > tr:hover > td { background: var(--sv-surface-2) !important; }
+
+/* 文字と線 */
+.sv-plain.sv-has-side .main a { color: var(--sv-link) !important; }
+.sv-plain.sv-has-side .main a:hover { color: var(--sv-accent-hover) !important; }
+.sv-plain.sv-has-side .main hr { border-color: var(--sv-line) !important; }
+.sv-plain.sv-has-side .main .gray, .sv-plain.sv-has-side .main small { color: var(--sv-muted) !important; }
+/* スタログが直接色を書いている文字（緑・青など）。暗い地だと沈むので、地に合う色に戻す */
+.sv-plain.sv-has-side .main font, .sv-plain.sv-has-side .main [color] { color: inherit !important; }
+
+/* ボタン・入力欄 */
+/* ★ .modal は .main の**外**に出る。長いこと `.main .btn` しか書いておらず、
+      モーダルの「いいえ」などが素の灰色ボタンのままだった */
+.sv-plain.sv-has-side .main .btn,
+:is(.sv-has-side, .sv-tint) .modal .btn {
+  min-height: 38px;
+  padding: 0 16px !important;
+  border: 1px solid var(--sv-line) !important;
+  border-radius: var(--sv-r2) !important;
+  /* 白い面の上に置くので、面と同じ色だと消える。一段違う色にする */
+  background-color: var(--sv-surface-2) !important;
+  background-image: none !important;
+  color: var(--sv-text) !important;
+  font-weight: 700;
+  line-height: 36px !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+.sv-plain.sv-has-side .main .btn:hover,
+:is(.sv-has-side, .sv-tint) .modal .btn:hover { background: var(--sv-surface-2) !important; }
+.sv-plain.sv-has-side .main .btn-primary,
+.sv-plain.sv-has-side .main .btn-info,
+.sv-plain.sv-has-side .main .btn-success,
+:is(.sv-has-side, .sv-tint) .modal :is(.btn-primary, .btn-info, .btn-success) {
+  border-color: transparent !important;
+  background: var(--sv-accent) !important;
+  color: #fff !important;
+}
+/* ★ ここは長いこと text / search / date / select / textarea の5つしか見ていなかった。
+      パスワード欄（ログイン画面）、メール欄（設定画面）、ファイル選択、チェックボックス、
+      ラジオ、使えない欄、入力の誤り、プレースホルダは**素のまま**で、
+      ダークだと白い箱が1つだけ浮いていた。
+      モーダル（新規メール作成など）は .main の外に出るので、そこにも当てる。 */
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) :is(
+  input[type="text"], input[type="search"], input[type="date"], input[type="datetime-local"],
+  input[type="time"], input[type="month"], input[type="number"], input[type="tel"],
+  input[type="url"], input[type="email"], input[type="password"], input:not([type]),
+  select, textarea) {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--sv-line) !important;
+  border-radius: var(--sv-r2) !important;
+  background: var(--sv-surface) !important;
+  color: var(--sv-text) !important;
+  box-shadow: none !important;
+}
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) textarea { padding: 10px 12px; }
+
+/* 押されている最中が分かるように。輪郭は消さない（キーボードで辿れなくなるので） */
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) :is(input, select, textarea):focus-visible {
+  border-color: var(--sv-accent) !important;
+  outline: 2px solid var(--sv-accent);
+  outline-offset: 1px;
+}
+
+/* 薄すぎて読めなかった案内文字 */
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) ::placeholder {
+  color: var(--sv-muted) !important;
+  opacity: 1;                       /* Firefox は既定で薄くする */
+}
+
+/* 使えない欄。「空っぽ」ではなく「いまは触れない」と分かる見た目にする */
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) :is(input, select, textarea, .btn):disabled,
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) :is(input, select, textarea)[readonly] {
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-muted) !important;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* 入力の誤り。色だけに頼らない（枠を太くする） */
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) :is(input, select, textarea):user-invalid,
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) .has-error :is(input, select, textarea) {
+  border: 2px solid var(--sv-att-no) !important;
+}
+
+/* チェックボックスとラジオ。地の色に合わせ、44px の当たり判定を作る */
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) :is(input[type="checkbox"], input[type="radio"]) {
+  width: 18px;
+  height: 18px;
+  margin: 0 6px 0 0;
+  accent-color: var(--sv-accent);
+  vertical-align: middle;
+  cursor: pointer;
+}
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) :is(input[type="checkbox"], input[type="radio"]):focus-visible {
+  outline: 2px solid var(--sv-accent);
+  outline-offset: 2px;
+}
+/* ラベルごと押せるように、行に高さを持たせる */
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) label:has(> input[type="checkbox"]),
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) label:has(> input[type="radio"]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+/* ファイル選択。ボタンの部分だけ、ほかのボタンと同じ見た目にする */
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) input[type="file"] {
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1px dashed var(--sv-line) !important;
+  border-radius: var(--sv-r2) !important;
+  background: var(--sv-surface) !important;
+  color: var(--sv-text) !important;
+  font-size: var(--sv-t2);
+}
+:is(.sv-plain.sv-has-side .main, .sv-has-side .modal, .sv-tint .modal) input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-r1);
+  background: var(--sv-surface-2);
+  color: var(--sv-text);
+  font-weight: 700;
+  line-height: 26px;
+  cursor: pointer;
+}
+
+/* マイページの上についている、スタログ本来のヘッダー。サイドバーと二重なので消す */
+.sv-plain.sv-has-side > body > .header,
+.sv-plain.sv-has-side .navbar,
+.sv-plain.sv-has-side #header-menu { display: none !important; }
+
+/* タブ（履修状況・課題提出状況…） */
+.sv-plain.sv-has-side .main .nav-tabs { border-bottom: 1px solid var(--sv-line) !important; }
+.sv-plain.sv-has-side .main .nav-tabs > li > a {
+  border: 0 !important;
+  border-radius: var(--sv-r2) 10px 0 0 !important;
+  background: transparent !important;
+  color: var(--sv-muted) !important;
+  font-weight: 700;
+}
+.sv-plain.sv-has-side .main .nav-tabs > li.active > a {
+  background: var(--sv-accent) !important;
+  color: #fff !important;
+}
+
+/* 出席確認の窓 */
+.sv-badge-a { background: var(--sv-att-no) !important; }
+
+/* マイページ左の「クラス」一覧。ボタンが大きすぎて科目名に重なっていた。
+   行を横並びにして、ボタンは小さく右端へ */
+/* ★ ここに .panel li を足してはいけない。授業ページの「ディレクトリ」は
+   入れ子の ul/li で出来た木で、display:flex を当てると木が壊れる
+   （高さ6744pxの li ができ、中の項目が 0x0 に潰れた）。
+   クラス一覧は .list-group-item なので、それだけで足りる */
+/* 行は、科目名の文字だけを真ん中に。
+   素の中身は3つ:
+     div > a.btn「見る」      … /lms/class/〈番号〉 へ
+     a.a-class-thumbnail      … 授業のサムネ画像
+     a.a-mypage-class         … 科目名。**これ自身がリンク**（/portal/lmsinc/… へ）
+   「見る」とサムネを消しても、科目名を押せば授業に行ける。だから消してよい */
+/* ★ 地の色。スタログ（Bootstrap）が .list-group-item に #fff、
+   .list-group-item-heading に #f9f9f9 を当てていて、ダークでここだけ白く残っていた */
+.sv-plain.sv-has-side .main .list-group-item {
+  display: block;
+  padding: 9px 10px !important;
+  border-color: var(--sv-line) !important;
+  background: var(--sv-surface) !important;
+  color: var(--sv-text) !important;
+  text-align: center;
+  transition: background var(--sv-fast) var(--sv-ease);
+}
+.sv-plain.sv-has-side .main .list-group-item:hover { background: var(--sv-surface-2) !important; }
+.sv-plain.sv-has-side .main .list-group-item-heading {
+  border-color: var(--sv-line) !important;
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-muted) !important;
+}
+.sv-plain.sv-has-side .main .list-group-item > div:has(> a.btn),
+.sv-plain.sv-has-side .main .list-group-item > a.a-class-thumbnail { display: none; }
+.sv-plain.sv-has-side .main .list-group-item a.a-mypage-class {
+  display: block;
+  font-size: var(--sv-t2);
+}
+/* 「2026年度」の見出しも、下の行とそろえて真ん中に */
+.sv-plain.sv-has-side .main .list-group-item-heading { text-align: center; }
+
+/* 表の中のボタン（クラス一覧以外）は、小さいままにしておく */
+.sv-plain.sv-has-side .main td .btn {
+  flex: none;
+  min-height: 28px;
+  padding: 0 10px !important;
+  font-size: var(--sv-t2);
+  line-height: 26px !important;
+}
+
+/* ===== やるべきダイジェストの一覧 =====
+   出すのは授業名と％だけ。回の名前は title（ホバー）に回した */
+.sv-digest li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sv-dg-name {
+  min-width: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 回の日付と第何回。科目名の下に小さく */
+.sv-dg-when {
+  display: block;
+  margin-top: 2px;
+  color: var(--sv-muted);
+  font-size: var(--sv-t1);
+  font-weight: 400;
+}
+.sv-dg-rate {
+  flex: none;
+  font-variant-numeric: tabular-nums;   /* 数字の幅をそろえて、縦に並べる */
+  font-weight: 700;
+  font-size: var(--sv-t2);
+}
+
+/* ===== 検索 =====
+   ロゴのすぐ下。「/」でここに来る */
+.sv-find {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 10px 10px;
+  padding: 0 8px;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-r2);
+  background: var(--sv-accent-soft);
+  transition: border-color var(--sv-base) var(--sv-ease), background var(--sv-base) var(--sv-ease);
+}
+.sv-find:focus-within {
+  border-color: var(--sv-accent);
+  background: var(--sv-surface);
+}
+.sv-find svg { flex: none; width: 15px; height: 15px; color: var(--sv-muted); }
+.sv-find-in {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  background: none;
+  color: var(--sv-text);
+  font: 500 13px/1 var(--sv-font);
+  outline: none;                       /* 枠ごと光るので、二重にしない */
+}
+.sv-find-in::placeholder { color: var(--sv-muted); }
+.sv-find-in::-webkit-search-cancel-button { filter: grayscale(1); }
+
+/* 畳んでいるときは、虫めがねだけ */
+.sv-narrow .sv-find { margin: 0 8px 10px; padding: 0; justify-content: center; }
+.sv-narrow .sv-find-in { display: none; }
+.sv-narrow .sv-find svg { width: 17px; height: 17px; }
+
+/* 受け皿はサイドバーの外に出す。
+   中に置くと幅が163pxしかなく、科目名も教材名も読めない。
+   position: fixed にして、位置は JS が入力欄の実寸から入れる */
+.sv-find-out {
+  position: fixed;
+  z-index: 60;
+  width: 330px;
+  max-width: calc(100vw - 24px);
+  padding: 4px;
+  max-height: 60vh;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+  animation: sv-drop var(--sv-base) var(--sv-ease) both;
+}
+.sv-narrow .sv-find-out { display: none; }
+/* 絵の札と名前を1行に。幅が広がったので、回や科目名も添えられる */
+@keyframes sv-drop { from { opacity: 0; transform: translateY(-6px); } }
+
+.sv-find-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--sv-r1);
+  cursor: pointer;
+}
+.sv-find-item.sv-pick { background: var(--sv-accent-soft); }
+.sv-find-kind {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: var(--sv-t1);
+  font-weight: 700;
+  color: #fff;
+  background: var(--sv-muted);
+}
+.sv-kind-c { background: var(--sv-accent); }
+.sv-kind-g { background: var(--sv-att-late); }
+.sv-kind-t { background: var(--sv-att-no); }
+.sv-kind-d { background: var(--sv-accent2); }
+.sv-find-text { min-width: 0; }        /* これが無いと … にならずに伸びる */
+.sv-find-text b {
+  display: block;
+  font-size: var(--sv-t2);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sv-find-text small {
+  display: block;
+  color: var(--sv-muted);
+  font-size: var(--sv-t1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sv-find-none { padding: 10px 8px; color: var(--sv-muted); font-size: var(--sv-t2); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-find-out { animation: none; }
+}
+
+/* ===== 授業ページ左の「ディレクトリ」 =====
+   入れ子の木。1項目1行にして、はみ出たら … で切る。
+   行の高さを詰めて、一覧で見渡せるようにする */
+.sv-plain .main li.x-directory-drag {
+  display: block;
+  line-height: 1.45;
+}
+/* 1行の中身は　div.x-content-drop ＞ [フォルダの絵] + span.x-drag ＞ a
+   リンクだけを block にすると、絵と文字が別の行になる（高さ45pxになっていた）。
+   行そのものを横並びにして、文字だけ … で切る。
+   ★ .class-directory の中だけ。広く当てると別の場所を壊す */
+.sv-plain .main .class-directory div.x-content-drop {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 5px;
+  border-radius: var(--sv-r1);
+}
+.sv-plain .main .class-directory div.x-content-drop:hover {
+  background: var(--sv-accent-soft);
+}
+.sv-plain .main .class-directory .glyphicon { flex: none; }
+.sv-plain .main .class-directory span.x-drag {
+  flex: 1 1 auto;
+  min-width: 0;             /* これが無いと … にならずに伸びる */
+}
+.sv-plain .main .class-directory a.a-open-contents {
+  display: block;
+  white-space: nowrap;      /* 1行に収める */
+  overflow: hidden;
+  text-overflow: ellipsis;  /* はみ出たら … */
+}
+/* 入れ子の下げ幅も詰める。既定だと深いところで文字が潰れる */
+.sv-plain .main li.x-directory-drag ul {
+  padding-left: 14px;
+  margin: 0;
+}
+
+/* ===== 回の番号分け（6回ずつ）===== */
+.sv-plain .main .sv-off { display: none !important; }
+.sv-plain .main .sv-pager { margin: 4px 0 8px; padding: 0 4px; }
+.sv-plain .main .sv-pager-nums { display: flex; flex-wrap: wrap; gap: 6px; }
+.sv-plain .main .sv-pager-n {
+  min-width: 32px; min-height: 32px; padding: 0 8px;
+  border: 1px solid var(--sv-line); border-radius: var(--sv-r1);
+  background: var(--sv-surface-2); color: var(--sv-text);
+  font: inherit; font-size: var(--sv-t2); font-weight: 700; line-height: 1;
+  font-variant-numeric: tabular-nums; cursor: pointer;
+  transition: background var(--sv-fast) var(--sv-ease), color var(--sv-fast) var(--sv-ease);
+}
+.sv-plain .main .sv-pager-n:hover { background: var(--sv-surface-3); }
+/* 今日の回があるページの番号。色は地と字を分ける（accent-soft の上は accent-deep の字） */
+.sv-plain .main .sv-pager-n.sv-now {
+  position: relative;
+  border-color: var(--sv-accent); background: var(--sv-accent-soft); color: var(--sv-accent-deep);
+}
+.sv-plain .main .sv-pager-n.sv-now::after {     /* 色だけに頼らない小さな点 */
+  content: ""; position: absolute; top: 3px; right: 3px;
+  width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+}
+.sv-plain .main .sv-pager-n[aria-current="page"] {
+  border-color: var(--sv-accent); background: var(--sv-accent); color: #fff;
+}
+.sv-plain .main .sv-pager-range { margin: 6px 0 0; color: var(--sv-muted); font-size: var(--sv-t1); }
+/* 今日の回の行 */
+.sv-plain .main li.sv-today > div.x-content-drop { background: var(--sv-accent-soft); }
+.sv-plain .main li.sv-today > div .x-directory-name { font-weight: 700; }
+
+/* ===== パネルの折りたたみ（見出しの左に ›）===== */
+.sv-plain .main .sv-foldable > .panel-heading { cursor: pointer; user-select: none; }
+.sv-plain .main .sv-chev {
+  display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px;
+  color: var(--sv-muted);
+  transition: transform var(--sv-fast) var(--sv-ease), color var(--sv-fast) var(--sv-ease);
+}
+.sv-plain .main .sv-chev .sv-ico { width: 16px; height: 16px; }
+.sv-plain .main .sv-foldable:not(.sv-folded) > .panel-heading .sv-chev { transform: rotate(90deg); }
+.sv-plain .main .sv-foldable > .panel-heading:hover .sv-chev { color: var(--sv-text); }
+.sv-plain .main .sv-foldable > .panel-heading:focus-visible {
+  outline: 2px solid var(--sv-accent); outline-offset: -2px; border-radius: var(--sv-r2);
+}
+.sv-plain .main .sv-folded > :not(.panel-heading) { display: none !important; }
+.sv-plain .main .sv-folded > .panel-heading { border-bottom: 0 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .sv-plain .main .sv-pager-n, .sv-plain .main .sv-chev { transition: none; }
+}
+@media (pointer: coarse) {
+  .sv-plain .main .sv-pager-n { min-width: 44px; min-height: 44px; }
+}
+
+/* ===== 選択中のピンクの帯 =====
+   項目ごとに背景を塗ると、選び直したときにパッと切り替わる。
+   帯を1枚だけ置いて、それを動かすと滑って見える。 */
+.sv-side { position: fixed; }            /* 帯の位置の基準。もともと fixed なのでそのまま */
+.sv-marker {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 0;
+  height: 44px;
+  border-radius: var(--sv-r2);
+  background: linear-gradient(90deg, var(--sv-accent), var(--sv-accent2));
+  box-shadow: 0 6px 18px rgb(var(--sv-glow) / .45), inset 0 1px 0 rgba(255, 255, 255, .25);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform .2s var(--sv-ease),
+    height .16s var(--sv-ease),
+    opacity .12s var(--sv-ease);
+}
+/* 置き直すだけのとき（初回・畳んだ直後）は動かさない */
+.sv-marker.sv-no-move { transition: none; }
+.sv-narrow .sv-marker { left: 10px; right: 10px; }
+
+/* 文字とアイコンを帯の上に出す */
+.sv-item { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-marker { transition: none; }
+}
+
+/* 授業ページの右上にある「出席確認」「遅延証明」は、サイドバーに移したので消す。
+   押したときはこの本物のボタンを click() するので、消しても動く（display:none でも効く） */
+.sv-has-side #checkEntryBtn,
+.sv-has-side #postLateFormBtn { display: none !important; }
+
+/* ===== 読み込み中の幕 =====
+   boot.js が描かれる前に .sv-booting を付け、支度ができたら sutalog.js が外す。
+   これが無いと、素のスタログが一瞬見えてから見た目が当たる。
+
+   保険が2つある:
+     ・boot.js が動かなければ .sv-booting が付かない → 幕は出ない（固まらない）
+     ・本体が動かなくても、下の animation が8秒で幕を消す */
+.sv-booting body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  background: var(--sv-bg);
+  animation: sv-cover-give-up 0s linear 8s forwards;   /* 8秒で諦めて消える */
+}
+.sv-booting body::before {
+  content: "";
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 2147483647;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 3px solid var(--sv-accent-soft);
+  border-top-color: var(--sv-accent);
+  border-radius: 50%;
+  animation: sv-spin .7s linear infinite, sv-cover-give-up 0s linear 8s forwards;
+}
+@keyframes sv-spin { to { transform: rotate(360deg); } }
+@keyframes sv-cover-give-up { to { opacity: 0; visibility: hidden; } }
+
+/* 幕の消し方。クラスをいきなり外すと、幕がパッと消えて目に刺さる。
+   いったん .sv-booted を付けて淡くしてから、少し待って外す */
+.sv-booting.sv-booted body::after,
+.sv-booting.sv-booted body::before {
+  opacity: 0;
+  transition: opacity .22s var(--sv-ease);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-booting body::before { animation: sv-cover-give-up 0s linear 8s forwards; }
+}
+
+/* ===== ホバーしたら大きくなり、まわりが避ける =====
+   はじめ scale で拡大したが、帯は位置を transform で持っているため、
+   拡大すると**ピンクだけ下にずれて見えた**。
+   見かけだけ大きくするのをやめて、**本当に高さを変える**。
+   こうすると下の項目が自然に押しのけられ、帯も実寸を測り直せば必ず合う。 */
+.sv-item {
+  /* min-height は上（.sv-item の本体）で 44px を決めている。ここは動かし方だけ */
+  transition:
+    min-height var(--sv-base) var(--sv-ease),
+    opacity var(--sv-base) var(--sv-ease),
+    background var(--sv-fast) var(--sv-ease),
+    color var(--sv-fast) var(--sv-ease);
+}
+/* 乗せた項目は大きく */
+.sv-nav .sv-item:hover { min-height: 58px; }
+/* 同じまとまりの、乗せていない項目は少し小さく引っこむ */
+.sv-nav:hover .sv-item:not(:hover) { min-height: 38px; opacity: .72; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-nav .sv-item:hover,
+  .sv-nav:hover .sv-item:not(:hover) { min-height: 44px; opacity: 1; }
+}
+
+/* ===== 日・週・月の、滑って動くピンク ===== */
+.sv-has-side .sv-tabs { position: relative; }
+.sv-has-side .sv-tabs button { position: relative; z-index: 1; background: transparent; }
+.sv-tabmark {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  border-radius: var(--sv-r1);
+  background: linear-gradient(90deg, var(--sv-accent), var(--sv-accent2));
+  box-shadow: 0 2px 8px rgb(var(--sv-glow) / .3);   /* ★ 色を直接書かない。ダークで帯が緑なのに光だけピンクだった */
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    transform .2s var(--sv-ease),
+    width .2s var(--sv-ease),
+    opacity .12s var(--sv-ease);
+}
+.sv-tabmark.sv-no-move { transition: none; }
+
+/* ===== ホバーしている項目の下に線 =====
+   どこに乗っているかを、大きさの変化だけでなく線でも示す。
+   項目は flex なので、::after は絶対配置にしないと並びに割り込む */
+.sv-item::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sv-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--sv-fast) var(--sv-ease);
+}
+.sv-item:hover::after { transform: scaleX(1); }
+/* 選択中はピンクの上なので、線は白で */
+.sv-item.sv-on::after { background: rgba(255, 255, 255, .85); }
+/* 畳んでいるときは幅が狭いので、線も内側に詰める */
+.sv-narrow .sv-item::after { left: 10px; right: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-item::after { transition: none; }
+  .sv-tabmark { transition: none; }
+}
+
+/* ===== 押せるところ、共通の反応 =====
+   「下に線が出て、少し大きくなる」を、押せるところ全部にそろえる。
+   サイドバーの項目だけは別扱い（高さを本当に変えている。上を参照） */
+
+.sv-has-side .sv-tabs button,
+.sv-has-side .margin-bottom .btn,
+.sv-has-side .div-class-name section a,
+.sv-has-side td.week-data a,
+.sv-month-head button,
+.sv-list a,
+.sv-links a,
+.sv-go {
+  position: relative;
+  transition:
+    transform var(--sv-fast) var(--sv-ease),
+    color var(--sv-fast) var(--sv-ease),
+    background var(--sv-fast) var(--sv-ease);
+}
+
+/* 下線。文字の並びに割り込まないよう、絶対配置で置く */
+.sv-has-side .margin-bottom .btn::after,
+.sv-has-side td.week-data a::after,
+.sv-month-head button::after,
+.sv-list a::after,
+.sv-links a::after,
+.sv-go::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .9;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--sv-fast) var(--sv-ease);
+}
+.sv-has-side .margin-bottom .btn:hover::after,
+.sv-has-side td.week-data a:hover::after,
+.sv-month-head button:hover::after,
+.sv-list a:hover::after,
+.sv-links a:hover::after,
+.sv-go:hover::after { transform: scaleX(1); }
+
+/* 少し大きくなる。帯が後ろにあるものは scale を使わない（ずれるので） */
+.sv-has-side .margin-bottom .btn:hover,
+.sv-month-head button:hover { transform: scale(1.08); }
+.sv-has-side td.week-data a:hover,
+.sv-list a:hover {
+  transform: scale(1.04);
+  transform-origin: left center;
+  color: var(--sv-link) !important;
+}
+.sv-links a:hover, .sv-go:hover { transform: scale(1.03); }
+
+/* 「→」を足しているボタンでは、下線が矢印まで伸びないように内側へ */
+.sv-links a::after, .sv-go::after { left: 22%; right: 22%; bottom: 7px; }
+
+/* 日・週・月。帯が後ろにあるので、見かけではなく**本当に幅を広げる**。
+   帯は JS が実寸を測り直して追いかける */
+.sv-has-side .sv-tabs button { padding: 0 10px; }
+.sv-has-side .sv-tabs button:hover { padding: 0 18px; }
+.sv-has-side .sv-tabs button {
+  transition:
+    padding var(--sv-base) var(--sv-ease),
+    color var(--sv-fast) var(--sv-ease);
+}
+.sv-has-side .sv-tabs button::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--sv-fast) var(--sv-ease);
+}
+.sv-has-side .sv-tabs button:hover::after { transform: scaleX(1); }
+
+/* カテゴリの文字をピンクに */
+/* カテゴリはまるごとピンク、文字は白 */
+.sv-has-side .table-no-border.padding-md .float-right {
+  border-color: transparent !important;
+  background: var(--sv-accent) !important;
+  color: #fff !important;
+}
+.sv-has-side .table-no-border.padding-md .float-right::before { background: rgba(255, 255, 255, .45); }
+.sv-has-side .table-no-border.padding-md .float-right select {
+  border-left-color: rgba(255, 255, 255, .45) !important;
+  background: transparent !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+.sv-has-side .table-no-border.padding-md .float-right select option { color: var(--sv-text); background: var(--sv-surface); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-has-side .margin-bottom .btn:hover,
+  .sv-month-head button:hover,
+  .sv-has-side .div-class-name section a:hover,
+  .sv-has-side td.week-data a:hover,
+  .sv-list a:hover,
+  .sv-links a:hover,
+  .sv-go:hover { transform: none; }
+  .sv-has-side .sv-tabs button:hover { padding: 0 10px; }
+}
+
+/* ひとこと知らせるとき（出席確認を押したが、いま授業の時間ではない等） */
+
+
+/* ===== 授業のカード：まるごと大きくなって、下に線 =====
+   はじめ授業名（リンク）だけに付けたが、線が名前のすぐ下に出て先生の名前と重なった。
+   カードごと反応させるほうが押せる範囲とも合う */
+.sv-has-side .div-class-name section[data-sv-color] {
+  position: relative;
+  transition:
+    transform var(--sv-fast) var(--sv-ease),
+    box-shadow var(--sv-fast) var(--sv-ease);
+}
+.sv-has-side .div-class-name section[data-sv-color]::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .8;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--sv-fast) var(--sv-ease);
+}
+.sv-has-side .div-class-name section[data-sv-color]:hover::after { transform: scaleX(1); }
+.sv-has-side .div-class-name section[data-sv-color]:hover {
+  transform: scale(1.04);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+  z-index: 2;
+}
+.sv-has-side td.top-timetable-table-td:hover { z-index: 2; position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-has-side .div-class-name section[data-sv-color]:hover { transform: none; }
+}
+
+/* ===== 時間割が無いページの見出し置き場 ===== */
+.sv-plain.sv-has-side .sv-head-box {
+  padding: 18px 20px 0;
+  font-family: var(--sv-font);
+}
+.sv-plain.sv-has-side .sv-head-box .sv-title { margin-bottom: 18px; }
+
+/* ===== マイページのタブを、切り離した横のバーに ===== */
+.sv-plain.sv-has-side .main .sv-mytabs {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  margin: 0 0 16px !important;
+  padding: 4px;
+  border: 1px solid var(--sv-edge) !important;
+  border-radius: var(--sv-r3);
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+  overflow-x: auto;
+}
+.sv-plain.sv-has-side .main .sv-mytabs > li { float: none !important; margin: 0 !important; }
+.sv-plain.sv-has-side .main .sv-mytabs > li > a {
+  position: relative;
+  z-index: 1;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: var(--sv-r2) !important;
+  background: transparent !important;
+  color: var(--sv-muted) !important;
+  font-weight: 700;
+  line-height: 40px !important;
+  white-space: nowrap;
+  transition: padding var(--sv-base) var(--sv-ease), color var(--sv-fast) var(--sv-ease);
+}
+.sv-plain.sv-has-side .main .sv-mytabs > li > a:hover { padding: 0 22px !important; color: var(--sv-text) !important; }
+.sv-plain.sv-has-side .main .sv-mytabs > li.active > a { color: #fff !important; }
+.sv-plain.sv-has-side .main .sv-mytabs > li > a::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--sv-fast) var(--sv-ease);
+}
+.sv-plain.sv-has-side .main .sv-mytabs > li > a:hover::after { transform: scaleX(1); }
+.sv-plain.sv-has-side .main .sv-mytabs .sv-tabmark { top: 4px; bottom: 4px; }
+
+/* ===== 横から出てくるパネル（ダイジェストなど）を滑らかに ===== */
+.sv-panel { animation: sv-panel-in .28s cubic-bezier(.22, 1, .36, 1) both; }
+.sv-panel-swap { animation: sv-panel-vert .3s cubic-bezier(.22, 1, .36, 1) both; }
+.sv-panel-out { animation: sv-panel-away .18s ease-in both; pointer-events: none; }
+@keyframes sv-panel-in { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes sv-panel-vert { from { opacity: 0; transform: translateY(calc(var(--sv-dir, 1) * 36px)); } }
+@keyframes sv-panel-away { to { opacity: 0; transform: translateX(-20px); } }
+/* 色をほかと合わせる。見出しの行はサイドバーと同じ地に */
+.sv-panel header { background: var(--sv-surface-2); }
+.sv-panel h3 { color: var(--sv-text); }
+.sv-panel-body { background: var(--sv-surface); }
+.sv-close { color: var(--sv-muted); transition: background var(--sv-fast) var(--sv-ease), color var(--sv-fast) var(--sv-ease); }
+.sv-close:hover { background: var(--sv-accent-soft); color: var(--sv-accent-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-panel, .sv-panel-swap, .sv-panel-out { animation: none; }
+  .sv-plain.sv-has-side .main .sv-mytabs > li > a:hover { padding: 0 16px !important; }
+}
+
+/* ===== 出席確認とお知らせは、上から降りてくる =====
+   ダイジェスト・未提出・出席率は左のパネルから横に出る。
+   この2つは「その場で知らせる」ものなので、上から降ろして区別する */
+
+/* お知らせの全画面。箱が上から降りてくる */
+.sv-full { animation: sv-veil-in var(--sv-base) var(--sv-ease) both; }
+.sv-full-box { animation: sv-drop-in var(--sv-base) var(--sv-pop) both; }
+@keyframes sv-veil-in { from { opacity: 0; } }
+@keyframes sv-drop-in { from { opacity: 0; transform: translateY(-28px); } }
+/* 上から来るので、真ん中ではなく少し上に置く */
+.sv-full { align-items: start; padding-top: 72px; }
+
+/* 出席確認の知らせ。浮かせずに、本文のいちばん上へ横長で差し込む。
+   ほかの画面（日・週・月）と同じ面の上に並ぶので、浮いて見えない */
+.sv-band {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  border: 1px solid var(--sv-edge);
+  border-left: 4px solid var(--sv-accent);
+  border-radius: var(--sv-r3);
+  background: var(--sv-surface);
+  box-shadow: var(--sv-shadow);
+  color: var(--sv-text);
+  font: 14px/1.5 var(--sv-font);
+  overflow: hidden;
+  animation: sv-band-in var(--sv-base) var(--sv-ease) both;
+}
+@keyframes sv-band-in {
+  from { opacity: 0; transform: translateY(-14px); max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+}
+.sv-band.sv-leaving { animation: sv-band-out var(--sv-exit) var(--sv-ease) forwards; }
+@keyframes sv-band-out {
+  to { opacity: 0; transform: translateY(-10px); max-height: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+}
+.sv-band b { color: var(--sv-link); }
+
+/* 出席確認が流れたときの帯。ふつうの知らせより強く出す（ブラウザの通知は使わない。
+   許可を求める画面が出るし、タブを閉じていたら届かないので、画面の中で強くする） */
+.sv-band-alert {
+  border-color: var(--sv-accent);
+  border-width: 2px;
+  box-shadow: 0 6px 20px rgb(var(--sv-glow) / .35);
+  animation: sv-band-in var(--sv-base) var(--sv-ease) both, sv-alert 1.6s ease-in-out 4 .4s;
+}
+@keyframes sv-alert {
+  0%, 100% { box-shadow: 0 6px 20px rgb(var(--sv-glow) / .35); }
+  50%      { box-shadow: 0 6px 30px rgb(var(--sv-glow) / .75); }
+}
+.sv-band-strong { font-weight: 700; font-size: var(--sv-t3); color: var(--sv-link); }
+.sv-band-go {
+  margin-left: auto;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--sv-r2);
+  background: var(--sv-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--sv-base) var(--sv-ease), transform var(--sv-base) var(--sv-ease);
+}
+.sv-band-go:hover { background: var(--sv-accent-hover); transform: scale(1.04); }
+
+/* サイドバーの「出席確認」。打ち終わったら押せなくする（押しても何も起きないのに
+   押せるように見えるのが、いちばん紛らわしい） */
+.sv-attend-done { opacity: .55; cursor: default; }
+.sv-attend-now { animation: sv-alert 1.8s ease-in-out infinite; }
+
+/* 動きを減らす設定の人には光らせない */
+@media (prefers-reduced-motion: reduce) {
+  .sv-band-alert, .sv-attend-now { animation: none; }
+}
+.sv-band .sv-band-x {
+  margin-left: auto;
+  border: 0;
+  border-radius: var(--sv-r1);
+  padding: 4px 10px;
+  background: var(--sv-surface-2);
+  color: var(--sv-muted);
+  font-size: var(--sv-t3);
+  line-height: 1;
+  cursor: pointer;
+}
+.sv-band .sv-band-x:hover { background: var(--sv-accent-soft); color: var(--sv-accent-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-band, .sv-band.sv-leaving { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-full, .sv-full-box { animation: none; }
+}
+
+/* ===== 畳んだときのピンクは丸に ===== */
+.sv-narrow .sv-marker {
+  left: 50%;
+  right: auto;
+  width: 44px;
+  margin-left: -22px;
+  border-radius: 50%;
+}
+/* 丸を保つため、畳んでいるときは高さを変えない（楕円になるので） */
+.sv-narrow .sv-nav .sv-item:hover,
+.sv-narrow .sv-nav:hover .sv-item:not(:hover) { min-height: 44px; }
+.sv-narrow .sv-nav:hover .sv-item:not(:hover) { opacity: .72; }
+
+/* 出席が打てたときのチェック。輪を描いてから、チェックを引く */
+.sv-band .sv-check { flex: none; color: var(--sv-ok); }
+.sv-check-ring {
+  stroke-dasharray: 70;
+  stroke-dashoffset: 70;
+  animation: sv-draw .4s var(--sv-ease) forwards;
+}
+.sv-check-tick {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: sv-draw .3s var(--sv-ease) .3s forwards;
+}
+@keyframes sv-draw { to { stroke-dashoffset: 0; } }
+.sv-band:has(.sv-check) { border-left-color: var(--sv-ok); }
+.sv-band:has(.sv-check) b { color: var(--sv-ok); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-check-ring, .sv-check-tick { animation: none; stroke-dashoffset: 0; }
+}
+
+/* ===== スタログの緑を、こちらのピンクにそろえる =====
+   スタログは **.btn-primary が緑**（#439217）、**リンクの既定色も緑**（#447722）。
+   青だと思い込んでいて見落としていた。
+
+   当てる先は2つ:
+     .sv-has-side … サイドバーが出ているページ
+     .sv-tint     … メニューが無くてサイドバーを作れないページ（ダイジェスト・教材）
+   どちらでも色はそろえたいので :is() でまとめる */
+
+:is(.sv-has-side, .sv-tint) .btn-primary,
+:is(.sv-has-side, .sv-tint) .btn-success,
+:is(.sv-has-side, .sv-tint) .btn-common-confirm-modal-yes,
+:is(.sv-has-side, .sv-tint) .a-send-answers {
+  border-color: transparent !important;
+  background-color: var(--sv-accent) !important;
+  background-image: none !important;
+  color: #fff !important;
+  text-shadow: none !important;
+}
+:is(.sv-has-side, .sv-tint) .btn-primary:hover,
+:is(.sv-has-side, .sv-tint) .btn-success:hover,
+:is(.sv-has-side, .sv-tint) .a-send-answers:hover {
+  background-color: var(--sv-accent-hover) !important;
+}
+
+/* 教材・ダイジェストの画面。
+   ★ ここで文字色や地の色を body ごと塗ってはいけない。
+     教材の中身はスタログが作る**白い地**のままなので、ダークのときに
+     明るい文字が白地に乗って読めなくなる（提出課題の「テキスト」「ファイル」が
+     薄れて消えかけていた）。メールの表でやったのと同じ失敗。
+     教材の見た目は触らず、**こちらが全部を作っている部分だけ**色を当てる。 */
+.sv-tint { font-family: var(--sv-font); }
+/* 画面の外側（教材の枠の外）だけ地を敷く。中身の白はそのまま残る */
+.sv-tint body { font-family: var(--sv-font); }
+.sv-tint .plugin-header {
+  background: linear-gradient(90deg, var(--sv-accent), var(--sv-accent2)) !important;
+  color: #fff !important;
+}
+.sv-tint .plugin-header a, .sv-tint .plugin-header * { color: #fff !important; }
+.sv-tint a { color: var(--sv-link); }
+.sv-tint a:hover { color: var(--sv-accent-hover); }
+.sv-tint .btn {
+  border-radius: var(--sv-r2) !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+/* 教材の画面ではカードを出さない。
+   右下に置いてあるので「レポートを提出する」に重なっていた。
+   教材をやっている間は時間割のカードは要らない */
+.sv-tint .sv-card { display: none !important; }
+
+/* 隠してあるヘッダー・フッターの緑も、念のためそろえておく */
+:is(.sv-has-side, .sv-tint) footer a,
+:is(.sv-has-side, .sv-tint) .login-time,
+:is(.sv-has-side, .sv-tint) #toportal { color: var(--sv-link) !important; }
+:is(.sv-has-side, .sv-tint) #toportal { background: var(--sv-accent) !important; color: #fff !important; }
+
+/* ===== モーダル窓。押した瞬間に作られるので .main の外にある =====
+   ここに当てないと、出席確認の窓だけ素のまま残る */
+:is(.sv-has-side, .sv-tint) .modal-content {
+  border: 1px solid var(--sv-edge) !important;
+  border-radius: var(--sv-r3) !important;
+  background: var(--sv-surface) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .3) !important;
+  color: var(--sv-text) !important;
+  overflow: hidden;
+  font-family: var(--sv-font);
+}
+:is(.sv-has-side, .sv-tint) .modal-header {
+  border-bottom: 1px solid var(--sv-grid) !important;
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-text) !important;
+  font-weight: 700;
+}
+:is(.sv-has-side, .sv-tint) .modal-body { background: var(--sv-surface) !important; color: var(--sv-text) !important; }
+:is(.sv-has-side, .sv-tint) .modal-footer {
+  border-top: 1px solid var(--sv-grid) !important;
+  background: var(--sv-surface-2) !important;
+}
+:is(.sv-has-side, .sv-tint) .modal-header .close { color: var(--sv-muted) !important; opacity: 1; text-shadow: none; }
+:is(.sv-has-side, .sv-tint) .modal-header .close:hover { color: var(--sv-link) !important; }
+:is(.sv-has-side, .sv-tint) .modal-footer .btn {
+  min-height: 38px;
+  border-radius: var(--sv-r2) !important;
+  font-weight: 700;
+}
+/* 「いいえ」「キャンセル」は灰色のまま。打ち消しの意味が消えないように */
+:is(.sv-has-side, .sv-tint) .btn-common-confirm-modal-no {
+  border: 1px solid var(--sv-line) !important;
+  background: var(--sv-surface) !important;
+  color: var(--sv-text) !important;
+}
+
+/* ===== マイページ「履修状況」 =====
+   前の拡張機能（sutalog-todo）がやっていた読み替えを、fruity の配色で。
+   色の意味は前と同じだが、シアン→ピンク系に置き換えてある。
+     赤   = 欠席が4分の1を超えた（単位が危ない）
+     橙   = 残りわずか
+     淡紅 = 今期の科目
+     灰   = 実施期間が終わった科目 */
+
+.sv-plain.sv-has-side .main table.sv-mycourses { table-layout: fixed; }
+.sv-mycourses td, .sv-mycourses th { word-break: break-word; }
+
+/* 列の幅をはっきり決める。自動だと余った幅が「欠席」に流れて、出席と欠席が離れる */
+.sv-mycourses th:nth-child(1) { width: 56px; }
+.sv-mycourses th:nth-child(3) { width: 112px; }
+.sv-mycourses thead tr:first-child th:nth-child(4),
+.sv-mycourses thead tr:nth-child(2) th { width: 54px; }
+
+/* 行の色分け。左に細い印を立てる */
+.sv-mycourses tbody tr[data-sv-row] > td:first-child { border-left: 4px solid transparent !important; }
+.sv-mycourses tr[data-sv-row="over"] > td:first-child { border-left-color: var(--sv-over) !important; }
+.sv-mycourses tr[data-sv-row="edge"] > td:first-child { border-left-color: var(--sv-over) !important; }
+.sv-mycourses tr[data-sv-row="warn"] > td:first-child { border-left-color: var(--sv-att-late) !important; }
+.sv-mycourses tr[data-sv-row="ok"] > td:first-child { border-left-color: var(--sv-accent-soft) !important; }
+.sv-mycourses tr[data-sv-row="done"] > td:first-child { border-left-color: var(--sv-line) !important; }
+/* 危ない行だけ、地もうっすら。ふつうの行は静かに（前の「光は赤と黄色だけ」と同じ考え） */
+.sv-mycourses tr[data-sv-row="over"] > td,
+.sv-mycourses tr[data-sv-row="edge"] > td { background: color-mix(in srgb, var(--sv-over) 9%, transparent) !important; }
+.sv-mycourses tr[data-sv-row="warn"] > td { background: color-mix(in srgb, var(--sv-att-late) 9%, transparent) !important; }
+.sv-mycourses tr[data-sv-row="done"] > td { opacity: .62; }
+
+/* 出席のゲージ */
+.sv-gauge {
+  display: block;
+  height: 5px;
+  margin: 6px 0 4px;
+  border-radius: 999px;
+  background: var(--sv-surface-3);
+  overflow: hidden;
+}
+.sv-gauge i { display: block; height: 100%; border-radius: 999px; background: var(--sv-bar-ok); }
+tr[data-sv-row="warn"] .sv-gauge i { background: var(--sv-att-late); }
+tr[data-sv-row="over"] .sv-gauge i,
+tr[data-sv-row="edge"] .sv-gauge i { background: var(--sv-over); }
+
+.sv-course-info { display: flex; align-items: baseline; gap: 10px; font-size: var(--sv-t1); }
+.sv-course-info b { color: var(--sv-text); font-size: var(--sv-t2); }
+.sv-course-info em {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sv-surface-3);
+  color: var(--sv-muted);
+  font-style: normal;
+  font-weight: 700;
+}
+tr[data-sv-row="warn"] .sv-course-info em { background: var(--sv-warn-bg); color: var(--sv-warn-fg); }
+tr[data-sv-row="over"] .sv-course-info em,
+tr[data-sv-row="edge"] .sv-course-info em { background: #fde0de; color: var(--sv-over); }
+:root[data-sv-theme="dark"] tr[data-sv-row="over"] .sv-course-info em,
+:root[data-sv-theme="dark"] tr[data-sv-row="edge"] .sv-course-info em { background: #4a1d1d; }
+
+/* 今期 / 終わった科目 の見出し */
+.sv-mycourses tr.sv-group > td {
+  padding: 16px 12px 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--sv-muted) !important;
+  font-size: var(--sv-t1);
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+/* 中身が無い列は幅0に。消すと表ごと縮むので、列は残したまま畳む */
+.sv-mycourses .sv-col-empty {
+  width: 0 !important;
+  max-width: 0 !important;
+  padding: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0 !important;
+}
+
+
+/* ===== マイページ「出欠状況」 =====
+   素のままだと「出席」の2文字が縦に潰れて読めず、右端の曜日が画面から溢れていた。
+   文字は title と aria-label に残したまま、見た目だけ色の帯にする。
+   色は時間割の●と同じ（--sv-att-*）なので、画面をまたいで意味が変わらない */
+
+/* 表を画面の幅に収める。素は内容に合わせて横に伸びていた */
+.sv-plain #div-mypage-tab table:has(table) {
+  width: 100% !important;
+  table-layout: fixed;
+}
+.sv-plain #div-mypage-tab table:has(table) > tbody > tr > td { overflow: hidden; }
+
+/* 日付（12/1 など）。
+   ★ スタログが style="background-color:#ddd; color:#000" と**直書き**している。
+     !important を付けないと、ダークでここだけ明るい灰色のまま浮く */
+.sv-plain #div-mypage-tab td > div.text-center {
+  margin-bottom: 3px;
+  border-radius: var(--sv-r1);
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-muted) !important;
+  font-size: var(--sv-t1);
+  font-weight: 700;
+}
+
+/* コマの表 */
+.sv-plain #div-mypage-tab table table {
+  width: 100% !important;
+  table-layout: fixed;
+  border-collapse: separate !important;
+  border-spacing: 2px 0 !important;
+}
+.sv-plain #div-mypage-tab table table th {
+  padding: 0 !important;
+  border: 0 !important;
+  color: var(--sv-faint);
+  font-size: var(--sv-t1);
+  font-weight: 400;
+}
+/* コマのマス。★ 文字（出席・欠席・「・」）は全部消す。消さないと、下の ::before が
+   作った箱の**下に文字が残って2行になる**。読みたいときは指を乗せれば title が出る */
+.sv-plain #div-mypage-tab table table td {
+  padding: 0 !important;
+  border: 1px dashed var(--sv-line) !important;
+  border-radius: 4px;
+  font-size: 0 !important;
+  line-height: 0;
+}
+/* ★ 高さは ::before で作る。font-size: 0 のマスに height を書いても、
+   中身が無いので潰れる（最初これで帯が見えなかった） */
+.sv-plain #div-mypage-tab table table td::before { content: ""; display: block; height: 22px; }
+
+/* 出欠の入っているコマ。色の帯にする。
+   ★ !important が要る。スタログ側が td に background を当てていて、こちらが負ける */
+.sv-plain #div-mypage-tab table table td[data-sv-att] { border: 0 !important; cursor: help; }
+.sv-plain #div-mypage-tab table table td[data-sv-att="出席"] { background: var(--sv-att-ok) !important; }
+.sv-plain #div-mypage-tab table table td[data-sv-att="欠席"] { background: var(--sv-att-no) !important; }
+.sv-plain #div-mypage-tab table table td[data-sv-att="公欠"] { background: var(--sv-att-pub) !important; }
+.sv-plain #div-mypage-tab table table td[data-sv-att="遅刻"],
+.sv-plain #div-mypage-tab table table td[data-sv-att="早退"] { background: var(--sv-att-late) !important; }
+
+/* 月のまとめ。「今月どれだけ休んだか」がどこにも出ていなかったので足した */
+.sv-att-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface-2);
+  color: var(--sv-text);
+  font-size: var(--sv-t2);
+}
+.sv-att-total { font-weight: 700; }
+.sv-att-one { display: inline-flex; align-items: center; gap: 6px; color: var(--sv-muted); }
+.sv-att-one i {
+  display: block;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+}
+.sv-att-one i[data-sv-att="出席"] { background: var(--sv-att-ok); }
+.sv-att-one i[data-sv-att="欠席"] { background: var(--sv-att-no); }
+.sv-att-one i[data-sv-att="公欠"] { background: var(--sv-att-pub); }
+.sv-att-one i[data-sv-att="遅刻"],
+.sv-att-one i[data-sv-att="早退"] { background: var(--sv-att-late); }
+.sv-att-note { margin-left: auto; color: var(--sv-link); font-weight: 700; }
+
+
+/* ダイジェストから飛んできたとき、開いた回を少しのあいだ光らせる。
+   194個あるディレクトリのどれが開いたのか、分からなくなるので */
+.sv-plain .main .class-directory a.a-open-contents.sv-found {
+  border-radius: var(--sv-r1);
+  background: var(--sv-accent-soft);
+  box-shadow: 0 0 0 2px var(--sv-accent);
+  animation: sv-found 2.6s ease-out forwards;
+}
+@keyframes sv-found {
+  0%, 60% { box-shadow: 0 0 0 2px var(--sv-accent); }
+  100%    { box-shadow: 0 0 0 2px rgb(var(--sv-glow) / 0); background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-plain .main .class-directory a.a-open-contents.sv-found { animation: none; }
+}
+
+/* ===== 授業ページの「他のクラス」は隠す（サイドバーの検索で足りる） ===== */
+.sv-plain.sv-has-side .main .panel[data-sv-hide] { display: none; }
+
+/* ===== マイページ「課題提出状況」の状況バッジ =====
+   ★ スタログは状況の td に style="background-color:#fcf" と**直書き**している。
+     こちらは .main table td を background: transparent !important で塗り直しているので、
+     その色は**すでに消えていた**。未提出かどうかの手がかりが字だけになっていたので、
+     字をバッジに包んで意味を色で返す。
+   ★ 色は字で決めている（JS 側）。直書きの色では判定しない。 */
+.sv-plain.sv-has-side .main #div-mypage-tab td[data-sv-state] { text-align: center; }
+.sv-plain.sv-has-side .main .sv-state {
+  display: inline-block;
+  min-height: 24px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--sv-surface-3);
+  color: var(--sv-muted);
+  font-size: var(--sv-t2);
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.sv-plain.sv-has-side .main td[data-sv-state="warn"] .sv-state {
+  background: var(--sv-warn-bg);
+  color: var(--sv-warn-fg);
+}
+.sv-plain.sv-has-side .main td[data-sv-state="ok"] .sv-state {
+  background: var(--sv-ok-bg);
+  color: var(--sv-ok);
+}
+.sv-plain.sv-has-side .main .sv-state-sub {
+  display: block;
+  margin-top: 2px;
+  /* ★ はじめ --sv-faint で書いたが、白地で 3.63 しかなく 4.5 に届かなかった。
+     11px の本文なので --sv-muted（7.28 / 8.86）にする */
+  color: var(--sv-muted) !important;
+  font-size: var(--sv-t1);
+}
+
+/* ===== メールの一覧 =====
+   ★ 「権限」の見出しが 27px まで詰められて、字が縦に1文字ずつ折れていた。
+     見出しは全部短いので、折り返さないと決めてしまう。
+     はみ出す分はスタログ自身の .table-responsive が横に送る。
+   ★ th だけに当てても効かなかった（実物で確かめた）。折り返していたのは
+     中の **並べ替えリンク（a）** のほうで、列の幅もそれで決まっていた。
+     !important も要る。a にも当てて 権限 27px→35px、見出しの高さ 47px→29px。 */
+.sv-plain.sv-has-side .main table th,
+.sv-plain.sv-has-side .main table th a { white-space: nowrap !important; }
+
+/* 「受信メールはありません」。素は左端に字が置いてあるだけだった */
+.sv-plain.sv-has-side .main table tbody tr:only-child > td[colspan] {
+  padding: 32px 16px !important;
+  color: var(--sv-faint) !important;
+  text-align: center;
+  font-size: var(--sv-t3);
+}
+
+/* ===== 課題提出状況の絞り込み =====
+   ★ スタログが要素に style="background-color:#aaffaa" と直書きしている。
+      こちらは文字を明るくしているので、白文字が薄緑に乗って読めなくなっていた
+      （コントラスト 1.2 ほど）。出欠状況の日付（#ddd 直書き）と同じたぐい。 */
+.sv-plain.sv-has-side .main #div-mypage-tab .text-right > div[style] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px !important;
+  border: 1px solid var(--sv-line);
+  border-radius: var(--sv-r2);
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-text) !important;
+  font-size: var(--sv-t2);
+}
+
+/* ===== ページ送りの数字 =====
+   ★ 見えなかった原因は .main a の色（--sv-link）。地は Bootstrap の白のままなので、
+      ダークだと薄緑の文字が白地に乗って 1.2 ほどしかなかった。地もこちらで塗る。 */
+.sv-plain.sv-has-side .main .a-exec-pager {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px !important;
+  border: 1px solid var(--sv-line) !important;
+  border-radius: var(--sv-r1);
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-text) !important;
+  font-size: var(--sv-t2);
+  line-height: 30px !important;
+  text-align: center;
+  transition: background var(--sv-fast) var(--sv-ease);
+}
+.sv-plain.sv-has-side .main .a-exec-pager:hover { background: var(--sv-accent-soft) !important; }
+.sv-plain.sv-has-side .main .a-exec-pager.active {
+  border-color: var(--sv-accent) !important;
+  background: var(--sv-accent) !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+
+/* ===================== ログイン画面 =====================
+   ★ サイドバーが作れないページは2種類ある。「教材・ダイジェストの画面」と
+      「ログイン画面」。前者は本文の色を触らないと決めているので、ここは
+      .sv-login（JSでパスワード欄を見て付けた印）だけに当てる。 */
+.sv-login body {
+  background: var(--sv-bg) !important;
+  color: var(--sv-text) !important;
+  font-family: var(--sv-font);
+}
+.sv-login .v2-container,
+.sv-login .v2-screen {
+  background: transparent !important;
+  color: inherit;
+}
+.sv-login .v2-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  min-height: 100vh;
+  padding: 40px 16px;
+}
+.sv-login .v2-screen > footer { display: block; }   /* ここでは隠さない（お問い合わせの入口） */
+
+/* スタログのロゴは、濃い輪郭の絵。暗い地だと沈むので、白い板を敷く
+   （アプリのアイコンと同じ見せ方） */
+.sv-login img {
+  max-width: 100%;
+  height: auto;
+}
+:root[data-sv-theme="dark"] .sv-login .v2-screen > :is(div, p, a):has(> img) {
+  display: inline-block;
+  padding: 14px 22px;
+  border-radius: var(--sv-r3);
+  background: #fff;
+}
+
+/* ★ 中身は .container > .container > .row > .col-sm-8 > .login > .panel と深い。
+      外の箱を広げないと、箱が 336px まで痩せてログインID欄が2行に割れる（実測）。 */
+.sv-login .v2-screen > .container {
+  width: 100% !important;
+  max-width: 780px !important;
+  margin: 0 auto !important;
+}
+.sv-login .v2-screen .container .container {
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+}
+.sv-login .col-sm-8.col-sm-offset-2 { width: 100% !important; margin-left: 0 !important; padding: 0 !important; }
+.sv-login .login, .sv-login .panel-login { width: 100% !important; }
+.sv-login .white :is(input[type="text"], input[type="password"]) { min-width: 170px; }
+.sv-login .white small { white-space: nowrap; }
+
+/* 日本語・英語の切り替え。小さい丸い札にして、いま選んでいるほうを塗る */
+.sv-login a.btn_lang {
+  min-height: 28px;
+  padding: 0 14px !important;
+  border: 1px solid var(--sv-line) !important;
+  border-radius: 999px !important;
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-muted) !important;
+  font-size: var(--sv-t1);
+  font-weight: 700;
+  line-height: 26px !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+.sv-login a.btn_lang:hover { color: var(--sv-text) !important; }
+.sv-login a[class*="_on"].btn_lang {
+  border-color: var(--sv-accent) !important;
+  background: var(--sv-accent) !important;
+  color: #fff !important;
+}
+
+/* 真ん中の箱 */
+.sv-login .panel {
+  overflow: hidden;
+  border: 1px solid var(--sv-line) !important;
+  border-radius: var(--sv-radius) !important;
+  background: var(--sv-surface) !important;
+  box-shadow: var(--sv-shadow) !important;
+}
+.sv-login .panel-heading {
+  padding: 14px 20px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sv-line) !important;
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-text) !important;
+  font-size: var(--sv-t3);
+  font-weight: 700;
+}
+.sv-login .panel-body,
+.sv-login .panel-footer {
+  border: 0 !important;
+  border-top: 1px solid var(--sv-line) !important;
+  background: transparent !important;
+  color: var(--sv-text) !important;
+}
+.sv-login .panel-body { border-top: 0 !important; }
+.sv-login .well,
+.sv-login .alert {
+  border: 1px solid var(--sv-line) !important;
+  border-radius: var(--sv-r2) !important;
+  background: var(--sv-surface-2) !important;
+  color: var(--sv-text) !important;
+  box-shadow: none !important;
+}
+
+/* 「学園アカウントをお持ちの方」。いちばん押してほしいので、大きく塗る。
+   ★ このボタンは .btn-success ではなく **.btn-radius** だった（実物で確かめた）。 */
+.sv-login a.btn.btn-radius,
+.sv-login .btn-radius,
+.sv-login .btn-success,
+.sv-login .btn-primary,
+.sv-login input[type="submit"],
+.sv-login button[type="submit"] {
+  /* ★ min-height だけでは中身が上に寄る。スタログの line-height が残っていて
+       文字が少し下にずれて見えていた。flex で真ん中に置く */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* flex にすると ▶ の印が中身の一つになって、文字にくっつく。離しておく */
+  gap: 8px;
+  min-height: 52px;
+  line-height: 1 !important;
+  padding: 0 28px !important;
+  border: 0 !important;
+  border-radius: var(--sv-r3) !important;
+  background: var(--sv-accent) !important;
+  background-image: none !important;
+  color: #fff !important;
+  font-size: var(--sv-t3);
+  font-weight: 700;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  transition: background var(--sv-fast) var(--sv-ease);
+}
+.sv-login :is(.btn-radius, .btn-success, .btn-primary, input[type="submit"], button[type="submit"]):hover {
+  background: var(--sv-accent-deep) !important;
+}
+:root[data-sv-theme="dark"] .sv-login :is(.btn-radius, .btn-success, .btn-primary, input[type="submit"], button[type="submit"]):hover {
+  color: #10240a !important;
+}
+
+/* 「パスワードを表示」が2行に割れていた */
+.sv-login a.small { display: inline-block; white-space: nowrap; font-size: var(--sv-t2); }
+
+/* 入力欄。本文の指定は .main の中だけなので、ここにも要る */
+.sv-login :is(input[type="text"], input[type="password"], input[type="email"], input:not([type]), select) {
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--sv-line) !important;
+  border-radius: var(--sv-r2) !important;
+  background: var(--sv-surface) !important;
+  color: var(--sv-text) !important;
+  box-shadow: none !important;
+}
+.sv-login :is(input, select, button, a):focus-visible {
+  outline: 2px solid var(--sv-accent);
+  outline-offset: 2px;
+}
+.sv-login label,
+.sv-login .control-label { color: var(--sv-muted) !important; font-size: var(--sv-t2); font-weight: 700; }
+.sv-login a { color: var(--sv-link) !important; }
+.sv-login hr { border-color: var(--sv-line) !important; }
+.sv-login table,
+.sv-login td,
+.sv-login th { border-color: var(--sv-line) !important; background: transparent !important; color: inherit !important; }
+
+/* ===== モーダルが狭い画面からはみ出さないように =====
+   いまの窓（1536px）では送信ボタンははみ出していなかったが、
+   狭いと足元のボタンが外へ出る作りなので、折り返すようにしておく */
+:is(.sv-has-side, .sv-tint) .modal-dialog {
+  max-width: calc(100vw - 24px);
+  margin: 16px auto;
+}
+:is(.sv-has-side, .sv-tint) .modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+:is(.sv-has-side, .sv-tint) .modal-footer .btn { margin: 0 !important; }
+:is(.sv-has-side, .sv-tint) .modal-body { max-height: calc(100vh - 170px); overflow: auto; }
+
+/* ★ ログイン画面の下半分が白いままだった。
+      スタログが <div class="white">（#f9f9f9）で地を直書きしていて、
+      ダークだとその白い帯にこちらの明るい文字が乗り、1.07 しかなかった。
+      箱の中の地はいったん全部ぬぐって、帯だけ塗り直す。 */
+.sv-login .panel :is(div, p, span, small, section, form, table, tbody, tr, td, th, ul, li, h1, h2, h3, h4) {
+  background-color: transparent !important;
+}
+.sv-login .panel .white {
+  border-top: 1px solid var(--sv-line);
+  background: var(--sv-surface-2) !important;
+}
+.sv-login .panel small { color: var(--sv-muted) !important; }
+
+/* ===== ログイン画面のロゴ：スタログ × fruity =====
+   ★ もとは1枚の絵（logo01.png 793x670）。中を測ったら、
+        本         x 175〜586 / y   0〜402
+        「スタログ」 x   0〜792 / y 444〜600
+        STUDY LOG  x 224〜524 / y 639〜669
+      本はほぼ正方（412x403）。ここを切り出して苺と**同じ大きさ**で並べ、
+      「スタログ」はその下に敷く。STUDY LOG は使わない。 */
+.sv-login .login-main {
+  position: relative;
+  padding: 18px 0 2px;
+  text-align: center;
+}
+
+/* 後ろの光。ライトはピンク→緑、ダークは緑→ピンク（--sv-glow と --sv-glow2 が入れ替わる） */
+/* ★ 光はロゴの箱ではなく、**画面ぜんぶ**に敷く。
+      左上の角がいちばん明るく、右上から左下へ斜めに引いた線のあたりで消える。
+      色は --sv-glow 一色なので、ライトはピンク・ダークは緑になる。
+      140deg と 54% は数えて出した数。絵でもらった斜め線は (500,1010)〜(1685,30) で
+      向きは約40度。それと直角が 140deg。左上の角から線までの距離が 1098px、
+      140deg の勾配の長さが 1920*sin140 + 1040*|cos140| = 2027px。1098/2027 = 54%。
+   ★ 前は .login-main に敷いていたが、そこには Bootstrap の clearfix（.cf）が付いていて
+      ::before が display:table になり、absolute の table は中身に合わせて縮むので
+      **0x0 のまま何も描かれなかった**。敷く相手の display は自分で決める。 */
+.sv-login body::before {
+  content: "";
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(140deg,
+    rgb(var(--sv-glow) / .55) 0%,
+    rgb(var(--sv-glow) / .20) 28%,
+    transparent 54%);
+  pointer-events: none;
+}
+/* 中身は光より前に */
+.sv-login .v2-container,
+.sv-login .v2-screen { position: relative; z-index: 1; }
+.sv-login .login-main > * { position: relative; }
+
+.sv-login-logo {
+  --sv-mark: clamp(96px, 15vw, 142px);      /* 本と苺の大きさ。ここ一つで両方決まる */
+  --sv-word: calc(var(--sv-mark) * 1.9);    /* 名前の幅。本・苺に釣り合う大きさ */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(14px, 3.5vw, 30px);
+}
+/* 1本の柱＝上が絵、下が名前 */
+.sv-login-one {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* 本だけを切り出す。412 幅ぶんを --sv-mark にするので、絵全体は 793/412 倍にして左へずらす */
+.sv-login-book {
+  display: block;
+  flex: none;
+  width: var(--sv-mark);
+  height: calc(var(--sv-mark) * 403 / 412);
+  background-position: calc(var(--sv-mark) * -175 / 412) 0;
+  background-size: calc(var(--sv-mark) * 793 / 412) auto;
+  background-repeat: no-repeat;
+}
+
+/* × はロゴとロゴの**完全に真ん中**。柱（絵＋名前）の高さの真ん中に置く。
+   align-self にまかせるので、絵や名前の大きさを変えてもずれない。
+   大きさはロゴの 0.7 倍。色は --sv-logo-a（ライト=ピンク / ダーク=緑） */
+.sv-login-x {
+  /* 大きさはここ一つで決まる。線の絵なので、指定した値がそのまま見える大きさになる */
+  --sv-x: calc(var(--sv-mark) * .7);
+  width: var(--sv-x);
+  height: var(--sv-x);
+  /* 柱の真ん中ではなく、絵と絵の真ん中。絵の高さ(mark*403/412)との差の半分だけ下げる */
+  align-self: flex-start;
+  margin-top: calc((var(--sv-mark) * 403 / 412 - var(--sv-x)) / 2);
+  color: var(--sv-logo-a);
+}
+.sv-login-x svg { display: block; width: 100%; height: 100%; }
+
+/* fruity のロゴ。本と**同じ大きさ**。
+   url("rogo.png") と相対で書けない（world: MAIN）ので、boot.js が入れた変数を使う */
+.sv-login-fruity {
+  display: block;
+  flex: none;
+  width: var(--sv-mark);
+  height: var(--sv-mark);
+  border-radius: 24%;
+  background-color: #fff;
+  background-image: var(--sv-logo-url, none);
+  background-position: center;
+  background-size: 76%;
+  background-repeat: no-repeat;
+  box-shadow: 0 3px 14px rgb(var(--sv-glow) / .28), inset 0 0 0 1px rgb(0 0 0 / .06);
+}
+
+/* 「スタログ」の字だけを切り出す */
+.sv-login-word {
+  display: block;
+  width: var(--sv-word);
+  height: calc(var(--sv-word) * 157 / 793);
+  background-position: 0 calc(var(--sv-word) * -444 / 793);
+  background-size: var(--sv-word) auto;
+  background-repeat: no-repeat;
+}
+
+/* 「fruity」。高さを「スタログ」の字と同じにそろえる（どちらも --sv-word から出す）。
+   色はロゴの2色で、ライトはピンク→緑、ダークは緑→ピンク */
+/* ★ 「fruity」の幅を「スタログ」とそろえる。
+      そろえないと右の柱だけ細くなり、絵と絵の真ん中より **× が右にずれる**
+      （実測：絵の真ん中 787px に対し × が 815px にいた）。
+      柱の幅が同じなら、柱と柱のすきまの真ん中＝絵と絵の真ん中になる */
+.sv-login-name {
+  width: var(--sv-word);
+  text-align: center;
+  display: block;
+  height: calc(var(--sv-word) * 157 / 793);
+  background: linear-gradient(100deg, var(--sv-logo-a), var(--sv-logo-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-family: var(--sv-font);
+  font-size: calc(var(--sv-word) * 157 / 793);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1;
+}
+
+.sv-login .login-main { padding-bottom: 20px; }
+
+/* ===== ログイン画面の手ざわり =====
+   本体のサイドバーや時間割には入れてあったのに、ここだけ素のままだった。
+   「押せるところは、触ると少し大きくなって下線が出る」をここでもそろえる。 */
+.sv-login :is(a, button, input[type="submit"], .btn) {
+  transition:
+    transform var(--sv-fast) var(--sv-ease),
+    background var(--sv-fast) var(--sv-ease),
+    box-shadow var(--sv-fast) var(--sv-ease);
+}
+
+/* いちばん押してほしいボタン。少し浮かせる */
+.sv-login :is(a.btn.btn-radius, input[type="submit"], button[type="submit"]):hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 18px rgb(var(--sv-glow) / .36);
+}
+/* 押したときの縮み方は、サイドバーのボタン（.sv-attend / .sv-theme / .sv-toggle）と同じ .97 */
+.sv-login :is(a.btn.btn-radius, input[type="submit"], button[type="submit"]):active {
+  transform: scale(.97);
+  box-shadow: none;
+}
+
+/* 日本語・英語の札 */
+.sv-login a.btn_lang:hover { transform: scale(1.06); }
+.sv-login a.btn_lang:active { transform: scale(.96); }
+
+/* ふつうのリンク（環境チェック・パスワードを表示・パスワードを忘れた方）。
+   下線でどこを触っているか分かるようにする */
+.sv-login a:not(.btn) {
+  display: inline-block;
+  text-decoration: none;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.sv-login a:not(.btn):hover {
+  transform: scale(1.04);
+  color: var(--sv-accent-hover) !important;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* ロゴの組。触ると苺が少し持ち上がる（押せるものではないので、ごく控えめに） */
+.sv-login-logo { transition: transform var(--sv-slow, .35s) var(--sv-ease); }
+.sv-login-fruity { transition: transform var(--sv-slow, .35s) var(--sv-ease), box-shadow var(--sv-slow, .35s) var(--sv-ease); }
+.sv-login-logo:hover .sv-login-fruity {
+  transform: translateY(-4px) rotate(-3deg);
+  box-shadow: 0 10px 22px rgb(var(--sv-glow) / .40), inset 0 0 0 1px rgb(0 0 0 / .06);
+}
+/* 本も動かす。苺と逆向きに傾けて、たがいに寄りかかる形にする */
+.sv-login-book { transition: transform var(--sv-slow, .35s) var(--sv-ease); }
+.sv-login-logo:hover .sv-login-book { transform: translateY(-4px) rotate(3deg); }
+/* 「×」も少しだけ。組がひとつのものとして動いて見える */
+.sv-login-x { transition: transform var(--sv-slow, .35s) var(--sv-ease), color var(--sv-slow, .35s) var(--sv-ease); }
+/* 触るたびに、× が素早く4回転する。
+   ★ 4回転（1440deg）にしてあるのは、終わったあと animation が外れて
+     ホバーの transform（回転なし）に戻るから。1440deg は 0deg と同じ向きなので、
+     戻るときに**ぱちんと跳ねない**。3回転にすると 180度ずれて跳ねる…ように見えるが、
+     × は 180度回しても同じ形なので、どちらでも跳ねはしない。4 のほうが考えずに済む。
+   ★ animation は :hover が外れた瞬間に消えるので、ホバーのたびに最初からやり直す */
+.sv-login-logo:hover .sv-login-x {
+  transform: scale(1.12);
+  animation: sv-x-spin .55s cubic-bezier(.2, .7, .2, 1);
+}
+@keyframes sv-x-spin {
+  from { transform: rotate(0) scale(1); }
+  to { transform: rotate(1440deg) scale(1.12); }
+}
+
+/* 入力欄も、触っているところが分かるように */
+.sv-login :is(input[type="text"], input[type="password"], input[type="email"]):hover {
+  border-color: var(--sv-accent) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-login :is(a, button, input[type="submit"], .btn, .sv-login-fruity, .sv-login-book, .sv-login-x, .sv-login-logo) {
+    transition: none;
+  }
+  .sv-login :is(a, button, input[type="submit"], .btn):hover,
+  .sv-login-logo:hover :is(.sv-login-fruity, .sv-login-book, .sv-login-x) { transform: none; }
+  .sv-login-logo:hover .sv-login-x { animation: none; }
+}
+
+
+/* ===== 主役の場所にも、同じ向きの光を薄く =====
+   ログイン画面と同じ「左の斜め上から差す一筋」。
+   色は --sv-glow（主役色）なので、ライトはピンク・ダークは緑になる。
+   ★ ::before を敷く相手は position と display を自分で決める。
+     clearfix（.cf）が付いた要素では display:table にされて 0x0 になり、
+     何も描かれない（ログイン画面でそれに引っかかった）。 */
+/* ★ ここに .sv-card を並べていたせいで、295行の `position: fixed` を
+     **同じ重み（0,1,0）で後ろから潰していた**。カードが流し込みの箱になり、
+     本文のいちばん下に落ちていた（`top: 92px` もただの相対のずれになる）。
+     fixed も「位置が決まっている」ので ::before の基準になる。外すだけでよい。
+     ×が左上に落ちていたのも同じ事故。この節は position を広く配りすぎている */
+.sv-title,
+.sv-panel > header { position: relative; }
+
+.sv-title::before,
+.sv-card::before,
+.sv-panel > header::before {
+  content: "";
+  display: block;
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(58% 86% at 6% -10%, rgb(var(--sv-glow) / .22), transparent 68%);
+}
+/* 画面のタイトル。見出しのうしろに広めに */
+.sv-title::before { inset: -26% -4% -10% -4%; filter: blur(20px); }
+/* いまのコマのカード。角丸からはみ出さないように内側に収める */
+.sv-card::before { inset: 0; border-radius: inherit; }
+/* パネルの見出し */
+.sv-panel > header::before { inset: 0; }
+
+/* 中身は光より前に。
+   ★ ここの `.sv-card > *` が、312行の `.sv-card-x { position: absolute }` を
+     **同じ重み（0,1,0）で後ろから上書きしていた**。そのせいで×が角から外れ、
+     カードの左上に流し込まれていた。光を足したときに巻き込んだ事故。
+     角に置く小さなボタンは、この並びから外す */
+.sv-title > *,
+.sv-card > *:not(.sv-card-x, .sv-card-turn),
+.sv-panel > header > * { position: relative; z-index: 1; }
+.sv-card > :is(.sv-card-x, .sv-card-turn) { z-index: 2; }
+
+/* ===== 監査で出たもの（v8.6） ===== */
+
+/* 1. キーボードの輪郭。この4つに付いていなかった。
+      検索欄（.sv-find-in）は枠ごと光るので、ここには入れない */
+.sv-theme:focus-visible,
+.sv-card-x:focus-visible,
+.sv-band-x:focus-visible,
+.sv-month-head button:focus-visible {
+  outline: 2px solid var(--sv-accent);
+  outline-offset: 2px;
+}
+
+/* 4. 指で押すときだけ広げる。マウスの見た目は変えない */
+@media (pointer: coarse) {
+  .sv-toggle,
+  .sv-month-head button { width: 44px; height: 44px; }
+  .sv-find-in { height: 44px; }
+  .sv-card-x,
+  .sv-band-x { min-width: 44px; min-height: 44px; }
+}
+
+/* ログイン画面の小さいリンク3つ（環境チェック・パスワードを表示・パスワードを忘れた方）は
+   高さが 16〜17px しかなく、指でも狙いでも小さすぎた。24px まで広げる */
+.sv-login a:not(.btn) {
+  min-height: 24px;
+  padding: 3px 2px;
+}
+@media (pointer: coarse) {
+  .sv-login a:not(.btn) { min-height: 44px; padding: 13px 4px; }
+}
+
+/* スタログの PNG アイコンを置き換えた線の絵。もとの絵と同じ場所に同じ大きさで座る */
+.sv-png-ico {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  color: var(--sv-muted);
+}
+.sv-png-ico .sv-ico { width: 18px; height: 18px; }
+/* 押せるものの中にあるときは、まわりの文字と同じ色で動く */
+:is(a, button, .btn) .sv-png-ico { color: inherit; }
+
+/* ===== 授業ページの「教材一覧」 =====
+   table.table-class-content。実物を測った形は sutalog.js の 教材一覧を整える() に書いた。
+   本文（教材そのもの）は触らない。ここは一覧の行だけ。 */
+
+/* 終わった教材の印。
+   ★ スタログは絵の箱に img-checked を付け、その中の i.state に
+     /lms/common/images/icons/img-checked.png を**背景として**敷いている。
+     背景なので、img を差し替える仕掛け（アイコンを差し替える）では届かない。
+     PNG はつやのある立体の絵なので、ここで丸ごと描き直す */
+.sv-plain .main .plugin-icon-wrapper.img-checked > i.state {
+  background-image: none !important;
+  left: auto;
+  top: auto;
+  right: -3px;
+  bottom: -3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background-color: var(--sv-ok);
+  /* 絵と重なっても切れて見えないように、地の色で縁を付ける */
+  box-shadow: 0 0 0 2px var(--sv-surface);
+}
+.sv-plain .main .plugin-icon-wrapper.img-checked > i.state::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sv-surface);
+  -webkit-mask-image: var(--sv-tick);
+  mask-image: var(--sv-tick);
+  -webkit-mask-size: 68%;
+  mask-size: 68%;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* 行そのものにも印。チェックは小さいので、絵だけだと見落とす */
+.sv-plain .main .table-class-content tr.sv-done > td:first-child {
+  box-shadow: inset 3px 0 0 var(--sv-ok);
+}
+
+/* 正解率の棒。
+   ★ 中の span に background-color: #3F941C が**直書き**されている。
+     author の !important は inline より強いので、これで上書きできる */
+.sv-plain .main .table-class-content .progress {
+  height: 8px !important;
+  margin: 0 0 4px !important;
+  border-radius: 999px !important;
+  background: var(--sv-grid) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.sv-plain .main .table-class-content .progress > span {
+  background-color: var(--sv-ok) !important;
+  border-radius: 999px;
+}
+/* 「最高得点 100点」は inline で font-size:10px。小さすぎるので戻す */
+.sv-plain .main .table-class-content [id$="point"] {
+  font-size: var(--sv-t1) !important;
+  color: var(--sv-muted);
+}
+
+/* ダウンロードの「.」リンク。
+   ★ もとは <a>.</a> で、当たり判定が数pxしかなかった（字が「.」一つだけ）。
+     JS 側で絵と読み上げ用の名前を入れてあるので、ここで押せる大きさにする */
+.sv-plain .main a.sv-dl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  vertical-align: middle;
+  border-radius: var(--sv-r1);
+  color: var(--sv-muted) !important;
+  transition: background var(--sv-fast) var(--sv-ease), color var(--sv-fast) var(--sv-ease), transform var(--sv-fast) var(--sv-ease);
+}
+.sv-plain .main a.sv-dl:hover {
+  background: var(--sv-accent-soft);
+  color: var(--sv-accent-deep) !important;
+  transform: translateY(-1px);
+}
+.sv-plain .main a.sv-dl:active { transform: scale(.94); }
+.sv-plain .main a.sv-dl:focus-visible {
+  outline: 2px solid var(--sv-accent);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .sv-plain .main a.sv-dl { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-plain .main a.sv-dl { transition: none; }
+  .sv-plain .main a.sv-dl:hover { transform: none; }
+}
+
+/* ===== 教材の画面（クイズ）の、答えるための部品 =====
+   ★ はじめ .sv-tint だけに当てていた。.sv-tint はサイドバーが作れなかったページに付く印なので、
+     メニューのあるページに #form-answers が出ると**何も当たらず素のまま**になる。
+     見た目が消えるだけでエラーも出ないので気づけない。両方に当てておく。
+   ★ 色は rgb(var(--sv-glow) / 透かし) だけで作る。
+     --sv-glow は主役色の中身（ライト 194 48 111 ／ ダーク 36 125 20）で、
+     薄く重ねるぶんには**どんな地でも読める**。
+     --sv-surface や --sv-text を使うと、教材の白い地に暗い箱が乗って文字が消える。
+     これはメールの表と提出課題でやった失敗なので、二度やらない。
+   ★ 当てる先は #form-answers の中だけ。問いの文と解説には届かない */
+
+/* 選択肢。いまは label が横に並んでいるだけで、字の高さぶんしか押せない。
+   1行1つの押せる帯にする */
+:is(.sv-tint, .sv-has-side) #form-answers .do_table label:has(> input.x-answer) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0 0 8px !important;
+  padding: 10px 14px;
+  border: 1px solid rgb(var(--sv-glow) / var(--sv-wash-edge));
+  border-radius: var(--sv-r2);
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color var(--sv-fast) var(--sv-ease), background var(--sv-fast) var(--sv-ease);
+}
+:is(.sv-tint, .sv-has-side) #form-answers .do_table label:has(> input.x-answer):hover {
+  border-color: rgb(var(--sv-glow) / var(--sv-wash-line));
+  background: rgb(var(--sv-glow) / var(--sv-wash));
+}
+/* 選んであるもの。色だけに頼らず、枠を太くして字も太くする */
+:is(.sv-tint, .sv-has-side) #form-answers .do_table label:has(> input.x-answer:checked) {
+  padding: 9px 13px;
+  border: 2px solid rgb(var(--sv-glow));
+  background: rgb(var(--sv-glow) / var(--sv-wash-on));
+  font-weight: 700;
+}
+:is(.sv-tint, .sv-has-side) #form-answers .do_table label:has(> input.x-answer:focus-visible) {
+  outline: 2px solid rgb(var(--sv-glow));
+  outline-offset: 2px;
+}
+:is(.sv-tint, .sv-has-side) #form-answers input.x-answer {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: rgb(var(--sv-glow));
+  cursor: pointer;
+}
+
+/* 記述の欄と、穴埋めの欄。
+   どちらも素のままで、枠が細く高さも足りなかった。
+   地と文字の色は**そのまま**にして、形と当たり判定だけ直す。
+   ★ 透かしが .75 なのは数えて出した数。白い地の上で、
+     3:1（WCAG 1.4.11、部品の境目に要る）に届く最小は
+     ライトが .66、ダークが .71。両方通るところで .75 にした
+     （白地に対して ライト 3.53 / ダーク 3.26）。
+     欄の境目はこの枠しか無いので、ここを薄くしてはいけない。
+     焦点が入ったときは透かし無しの 5.32 / 5.23 になり、強弱は保たれる */
+:is(.sv-tint, .sv-has-side) #form-answers textarea.form-control {
+  min-height: 140px;
+  padding: 12px 14px;
+  border: 1px solid rgb(var(--sv-glow) / var(--sv-wash-line)) !important;
+  border-radius: var(--sv-r2) !important;
+  box-shadow: none !important;
+  font-family: var(--sv-font);
+  font-size: var(--sv-t3);
+  line-height: 1.7;
+  resize: vertical;
+}
+:is(.sv-tint, .sv-has-side) #form-answers .table-quiz input[type="text"] {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgb(var(--sv-glow) / var(--sv-wash-line)) !important;
+  border-radius: var(--sv-r2) !important;
+  box-shadow: none !important;
+  font-family: var(--sv-font);
+  font-size: var(--sv-t3);
+}
+:is(.sv-tint, .sv-has-side) #form-answers :is(textarea, input[type="text"]):focus-visible {
+  border-color: rgb(var(--sv-glow)) !important;
+  outline: 2px solid rgb(var(--sv-glow));
+  outline-offset: 1px;
+}
+
+/* ファイルを選ぶ欄。Dropzone の実物はまだ見ていないので、
+   素の input[type="file"] だけ、押せる大きさにしておく */
+:is(.sv-tint, .sv-has-side) #form-answers input[type="file"] {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px dashed rgb(var(--sv-glow) / var(--sv-wash-line)) !important;
+  border-radius: var(--sv-r2) !important;
+  font-size: var(--sv-t2);
+}
+
+/* 出席確認の知らせ。教材をやっている間は、気づく道がどこにも無かった */
+.sv-quiz-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid rgb(var(--sv-glow) / var(--sv-wash-line));
+  border-left: 4px solid rgb(var(--sv-glow));
+  border-radius: var(--sv-r2);
+  background: rgb(var(--sv-glow) / var(--sv-wash));
+  font-size: var(--sv-t3);
+  font-weight: 700;
+}
+.sv-quiz-note .sv-ico { flex: none; color: rgb(var(--sv-glow)); }
+.sv-quiz-note a { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (pointer: coarse) {
+  :is(.sv-tint, .sv-has-side) #form-answers .do_table label:has(> input.x-answer) { min-height: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.sv-tint, .sv-has-side) #form-answers .do_table label:has(> input.x-answer) { transition: none; }
+}
+
+
+/* ===== fruity の設定欄（スタログの「設定」ページ） ===== */
+.sv-hidden-item { display: none !important; }
+/* 動きを止める設定。時間はほぼ0にして、最後の形だけ見せる */
+html.sv-calm *, html.sv-calm *::before, html.sv-calm *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important; scroll-behavior: auto !important;
+}
+/* 見出し＋かたまりごとのカード。地には敷かず、カードだけが面になる */
+.sv-settings { margin: 16px 0; width: 100%; box-sizing: border-box; color: var(--sv-text); }
+.sv-settings h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font-size: calc(var(--sv-t4) * 1.25); font-weight: 700; }
+.sv-settings h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 14px 16px 6px; font-size: var(--sv-t3); font-weight: 700; }
+.sv-set-ico { display: inline-grid; place-items: center; flex: none; color: var(--sv-accent); }
+.sv-set-ico .sv-ico { width: 22px; height: 22px; }
+.sv-settings h3 .sv-set-ico .sv-ico { width: 16px; height: 16px; }
+.sv-set-lead { margin: 0 0 14px; color: var(--sv-muted); font-size: var(--sv-t2, 13px); }
+.sv-set-card {
+  margin: 0 0 14px; padding: 0;
+  border: 1px solid var(--sv-line); border-radius: 12px;
+  background: var(--sv-surface); overflow: hidden;
+}
+.sv-set-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 11px 16px; border-bottom: 1px solid var(--sv-line);
+}
+.sv-set-row:last-child { border-bottom: 0; }
+.sv-set-text b { display: block; font-weight: 700; }
+.sv-set-text small { display: block; color: var(--sv-muted); font-size: var(--sv-t1); }
+.sv-set-ctl { display: flex; align-items: center; gap: 8px; flex: none; }
+.sv-set-ver, .sv-set-how, .sv-set-note { margin: 0; padding: 4px 16px; font-size: var(--sv-t2, 13px); }
+.sv-set-ver { color: var(--sv-text); }
+.sv-set-how { color: var(--sv-text); }
+.sv-set-note { padding-bottom: 12px; color: var(--sv-accent-deep); font-weight: 700; }
+.sv-set-how:last-child, .sv-set-ver:last-child { padding-bottom: 12px; }
+.sv-set-select, .sv-set-num {
+  min-height: 36px; padding: 4px 10px; border: 1px solid var(--sv-line); border-radius: var(--sv-r2);
+  background: var(--sv-surface); color: var(--sv-text); font: inherit;
+}
+.sv-set-num { width: 80px; }
+.sv-set-btn {
+  min-height: 36px; padding: 4px 14px; border: 1px solid var(--sv-line); border-radius: var(--sv-r2);
+  background: var(--sv-surface); color: var(--sv-accent-deep); font: inherit; font-weight: 700; cursor: pointer;
+}
+.sv-set-btn:hover { background: var(--sv-accent-soft); }
+/* お問い合わせページの「Fruity へのお問い合わせ」。学校の欄と端をそろえる */
+.sv-settings.sv-contact { width: auto; margin: 24px 14px 16px; }
+.sv-contact .sv-set-lead { margin-top: 4px; }
+.sv-contact a.sv-set-btn, .sv-contact a.sv-set-btn:hover { display: inline-flex; align-items: center; color: var(--sv-accent-deep); text-decoration: none; }
+/* 入り切りのスイッチ（36×20、丸は16） */
+.sv-switch {
+  position: relative; display: inline-block; flex: none; cursor: pointer;
+  width: 36px !important; height: 20px !important; min-width: 0 !important; min-height: 0 !important;
+  padding: 0 !important; margin: 0 !important; box-sizing: border-box; line-height: 0;
+}
+.sv-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sv-switch span {
+  position: absolute; top: 0; left: 0; width: 100% !important; height: 100% !important; min-height: 0 !important;
+  padding: 0 !important; margin: 0; box-sizing: border-box; border-radius: 999px; background: var(--sv-line);
+  transition: background var(--sv-fast) var(--sv-ease);
+}
+.sv-switch span::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3);
+  transition: transform var(--sv-fast) var(--sv-ease);
+}
+.sv-switch input:checked + span { background: var(--sv-accent); }
+.sv-switch input:checked + span::after { transform: translateX(16px); }
+.sv-switch input:focus-visible + span { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+.sv-set-select:focus-visible, .sv-set-num:focus-visible, .sv-set-btn:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: 2px; }
+
+/* ===== サイドバーの動きを整える（v10.21） =====
+   方針: 動きは「速く始まって、ゆっくり止まる」曲線にそろえる。出入りは少しだけ行き過ぎて戻る。
+   ・ピンクの帯: 長い距離を動くので、少し長く、止まるとき軽く弾む
+   ・ホバー: 大きさが変わる動きを、急に変わらないようゆっくりにする。まわりの引っこみは弱める
+   ・線: 乗せたら左から伸び、外したら右へ抜ける（戻るとき逆走しない）
+   ・文字: 乗せたら少しだけ右へ
+   ・バッジ: 出てくるときに小さく弾む
+   ・順に出す: 1つずつの間隔を少し詰め、止まり方をやわらかく */
+:root { --sv-glide: cubic-bezier(.22, 1, .36, 1); --sv-settle: cubic-bezier(.34, 1.25, .5, 1); }
+
+.sv-marker {
+  transition:
+    transform .34s var(--sv-settle),
+    height .24s var(--sv-glide),
+    opacity .16s var(--sv-glide);
+}
+.sv-marker.sv-no-move { transition: none; }
+
+.sv-item {
+  transition:
+    min-height .26s var(--sv-glide),
+    opacity .22s var(--sv-glide),
+    background var(--sv-fast) var(--sv-ease),
+    color var(--sv-fast) var(--sv-ease);
+}
+.sv-nav:hover .sv-item:not(:hover) { min-height: 40px; opacity: .82; }
+
+.sv-item::after { transform-origin: right center; transition: transform .24s var(--sv-glide); }
+.sv-item:hover::after { transform-origin: left center; }
+
+.sv-item .sv-item-text { transition: transform .24s var(--sv-glide); }
+.sv-item:hover .sv-item-text { transform: translateX(3px); }
+.sv-narrow .sv-item:hover .sv-item-text { transform: none; }
+
+.sv-item .sv-badge:not([hidden]) { animation: sv-badge-pop .36s var(--sv-pop) both; }
+@keyframes sv-badge-pop { from { opacity: 0; transform: scale(.5); } }
+
+.sv-side .sv-in {
+  animation: sv-side-in .26s var(--sv-glide) both;
+  animation-delay: calc(min(var(--sv-i, 0), 14) * 28ms);
+}
+@keyframes sv-side-in { from { opacity: 0; transform: translateX(-12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-marker, .sv-item, .sv-item::after, .sv-item .sv-item-text { transition: none; }
+  .sv-item .sv-badge:not([hidden]) { animation: none; }
+  .sv-item:hover .sv-item-text { transform: none; }
+}
+
+/* ===== 横から出る一覧パネルを、浮いたカードにして、動きを整える（v10.21） =====
+   ・パネルは左のバーから10px離して浮かせ、四つの角を丸くする
+   ・開く 220ms（左から16px滑りながら現れる）／閉じる 150ms（速め）
+   ・中身は25msずつずらして、8px下から着地
+   ・項目は枠つきのカード。乗せたら枠が少し濃くなって右へ2px、押したら少し沈む */
+.sv-panel {
+  top: 10px; bottom: 10px; left: calc(var(--sv-w) + 10px);
+  border: 1px solid var(--sv-line); border-radius: 18px;
+  animation: sv-panel-in .22s var(--sv-glide) both;
+}
+.sv-panel.sv-panel-swap { animation: sv-panel-vert .3s var(--sv-glide) both; }   /* 開いたまま別の一覧へ。上下に滑る */
+.sv-panel.sv-panel-out { animation: sv-panel-away .15s ease-in both; }
+@keyframes sv-panel-in { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes sv-panel-away { to { opacity: 0; transform: translateX(-16px); } }
+
+.sv-panel-body :is(.sv-list, .sv-digest) > li { animation: sv-land .26s var(--sv-glide) both; }
+@keyframes sv-land { from { opacity: 0; transform: translateY(8px); } }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(1) { animation-delay: 60ms; }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(2) { animation-delay: 85ms; }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(3) { animation-delay: 110ms; }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(4) { animation-delay: 135ms; }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(5) { animation-delay: 160ms; }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(6) { animation-delay: 185ms; }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(7) { animation-delay: 210ms; }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(8) { animation-delay: 235ms; }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(9) { animation-delay: 260ms; }
+.sv-panel-body :is(.sv-list, .sv-digest) > li:nth-child(10) { animation-delay: 285ms; }
+
+.sv-panel .sv-list li + li { border-top: 0; }
+.sv-panel .sv-list > li { margin-bottom: 10px; }
+.sv-panel .sv-list a {
+  border: 1px solid var(--sv-line); border-radius: 12px; background: var(--sv-surface-2);
+  transition: transform .18s var(--sv-glide), border-color .18s var(--sv-glide), background .18s var(--sv-glide);
+}
+.sv-panel .sv-list a::after { display: none; }
+.sv-panel .sv-list a:hover {
+  transform: translateX(2px);
+  border-color: color-mix(in srgb, var(--sv-text) 28%, var(--sv-line));
+  background: var(--sv-surface-2);
+}
+.sv-panel .sv-list a:active { transform: translateX(2px) scale(.985); }
+
+/* 数が変わったとき、バッジが 1 → 1.15 → 1 と弾む */
+.sv-item .sv-badge.sv-bump { animation: sv-bump .32s var(--sv-glide); }
+@keyframes sv-bump { 40% { transform: scale(1.15); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-panel, .sv-panel-out, .sv-panel-body :is(.sv-list, .sv-digest) > li,
+  .sv-item .sv-badge.sv-bump { animation: none; }
+  .sv-panel .sv-list a, .sv-panel .sv-list a:hover, .sv-panel .sv-list a:active { transition: none; transform: none; }
+}
+
+/* ===== 見本の画像に寄せる（v10.23） =====
+   ・曜日の見出し: ベタ塗りをやめ、白地＋下の線＋文字色で曜日を見せる（授業カードを主役に）
+   ・授業のないコマ: 点線の枠にして、授業のあるコマだけが浮くように
+   ・授業カード: 左に科目色の太い線
+   ・サイドバー: 1行固定、選択中は深い色、見出しは小さく淡く、出席率の札はピンク */
+.sv-has-side td.week-data {
+  background: var(--sv-surface) !important;
+  border-bottom: 3px solid color-mix(in srgb, currentColor 65%, transparent) !important;
+}
+.sv-has-side td.top-timetable-table-td { position: relative; }
+.sv-has-side td.top-timetable-table-td:not(:has(section))::after {
+  content: ""; position: absolute; inset: 6px;
+  border: 1px dashed color-mix(in srgb, var(--sv-text) 22%, transparent); border-radius: 12px; pointer-events: none;
+}
+.sv-has-side .div-class-name section { border-radius: 10px; }
+.sv-has-side section[data-sv-color="0"] { border-left: 4px solid var(--sv-c0-fg); }
+.sv-has-side section[data-sv-color="1"] { border-left: 4px solid var(--sv-c1-fg); }
+.sv-has-side section[data-sv-color="2"] { border-left: 4px solid var(--sv-c2-fg); }
+.sv-has-side section[data-sv-color="3"] { border-left: 4px solid var(--sv-c3-fg); }
+.sv-has-side section[data-sv-color="4"] { border-left: 4px solid var(--sv-c4-fg); }
+.sv-has-side section[data-sv-color="5"] { border-left: 4px solid var(--sv-c5-fg); }
+.sv-has-side section[data-sv-color="6"] { border-left: 4px solid var(--sv-c6-fg); }
+.sv-has-side section[data-sv-color="7"] { border-left: 4px solid var(--sv-c7-fg); }
+
+/* サイドバー */
+.sv-item { white-space: nowrap; }
+.sv-item .sv-item-text { min-width: 0; overflow: hidden; text-overflow: clip; }
+.sv-item .sv-ico { width: 20px; height: 20px; }
+.sv-label { font-weight: 500; letter-spacing: .04em; opacity: .85; }
+.sv-marker {
+  background: var(--sv-accent-deep);
+  box-shadow: 0 3px 10px rgb(var(--sv-glow) / .22), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+:root[data-sv-theme="dark"] .sv-marker { background: var(--sv-accent); }
+.sv-badge-quiet { background: var(--sv-accent-soft); color: var(--sv-accent-deep); }
+
+/* 設定「今日のコマのカードを出す」を切ったとき */
+html.sv-no-card .sv-card { display: none !important; }
+
+/* ===== 出欠の丸の中に図形（v10.25） =====
+   出席=○、欠席=×、公欠=◇。三つとも同じ太さ（1.6）の白い線で、丸（直径18）の内側に収める。
+   色は丸の地で出欠を表す（図形だけに頼らず、色にも頼らない） */
+.sv-has-side .div-class-name section .text-left span { width: 18px; height: 18px; background-size: 100% 100% !important; background-repeat: no-repeat !important; }
+.sv-has-side .div-class-name section .text-left { top: -7px; right: -7px; }
+.sv-has-side section[data-sv-att="出席"] .text-left span { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='9' r='3.6'/%3E%3C/svg%3E") !important; }
+.sv-has-side section[data-sv-att="欠席"] .text-left span { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.2 6.2l5.6 5.6M11.8 6.2l-5.6 5.6'/%3E%3C/svg%3E") !important; }
+.sv-has-side section[data-sv-att="公欠"] .text-left span { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l4 4-4 4-4-4z'/%3E%3C/svg%3E") !important; }
+
+/* カードの裏：ミニゲーム */
+.sv-game { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--sv-line); }
+.sv-game > span { display: grid; gap: 2px; min-width: 0; }
+.sv-game b { font-size: var(--sv-t2); }
+.sv-game-open { all: unset; cursor: pointer; flex: none; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: var(--sv-t2);
+  background: var(--sv-accent); color: #fff; }
+.sv-game-open:hover { filter: brightness(1.08); }
+.sv-game-open:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 2px; }

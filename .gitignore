@@ -1,0 +1,33 @@
+# OneDrive / Windows
+desktop.ini
+Thumbs.db
+*.lnk
+
+# macOS
+.DS_Store
+
+# エディタ
+.vscode/
+.idea/
+*.swp
+
+# 作りかけ・下書き
+design-concepts/
+sketches/
+いちご一覧.html
+新案の見た目.html
+*.bak
+*.tmp
+
+# 配布用に固めたもの
+*.zip
+*.crx
+*.pem
+
+# 自分用の記録。成績や提出の状況、スタログの内部の作りが書いてあるので公開しない
+構成メモ.md
+.impeccable/
+
+# 念のため（鍵や設定を誤って上げない）
+.env*
+.claude/
